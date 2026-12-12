@@ -3,22 +3,20 @@
 ## Introduction
 
 [![Build](https://github.com/QRCS-CORP/QSMD/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMD/actions/workflows/build.yml)
-[![CodeQL](https://github.com/QRCS-CORP/QSMD/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/QRCS-CORP/QSMD/actions/workflows/codeql-analysis.yml)
+[![Native Assurance](https://github.com/QRCS-CORP/QSMD/actions/workflows/native-assurance.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMD/actions/workflows/native-assurance.yml)
+[![CodeQL](https://github.com/QRCS-CORP/QSMD/actions/workflows/codeql-analysis.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMD/actions/workflows/codeql-analysis.yml)
 [![CodeFactor](https://www.codefactor.io/repository/github/qrcs-corp/qsmd/badge)](https://www.codefactor.io/repository/github/qrcs-corp/qsmd)
-[![Platforms](https://img.shields.io/badge/platforms-Linux%20|%20macOS%20|%20Windows-blue)](#)
-[![Security Policy](https://img.shields.io/badge/security-policy-blue)](https://github.com/QRCS-CORP/QSMD/security/policy)
-[![License: QRCS License](https://img.shields.io/badge/License-QRCS%20License-blue.svg)](https://github.com/QRCS-CORP/QSMD/blob/main/License.txt)
-[![Language](https://img.shields.io/static/v1?label=Language&message=C11&color=blue)](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf)
-[![docs](https://img.shields.io/badge/docs-online-brightgreen)](https://qrcs-corp.github.io/QSMD/)
-[![GitHub release](https://img.shields.io/github/v/release/QRCS-CORP/QSMD)](https://github.com/QRCS-CORP/QSMD/releases/tag/2025-06-04)
-[![GitHub Last Commit](https://img.shields.io/github/last-commit/QRCS-CORP/QSMD.svg)](https://github.com/QRCS-CORP/QSMD/commits/main)
-[![Security Standard](https://img.shields.io/static/v1?label=Security%20Standard&message=QRCS--style&color=blue)](https://misra.org.uk/)
-[![Target Industry](https://img.shields.io/static/v1?label=Target%20Industry&message=Communications&color=brightgreen)](#)
+[![C11](https://img.shields.io/badge/language-C11-315a8d)](CMakeLists.txt)
+[![Platform targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux%20%7C%20macOS-315a8d)](Assurance/README.md)
+[![License: QRCS-PREL](https://img.shields.io/badge/license-QRCS--PREL-315a8d)](License.txt)
+[![Assurance: Evidence](https://img.shields.io/badge/assurance-evidence%20index-2c6e85)](Assurance/README.md)
+[![Doxygen](https://img.shields.io/badge/API-Doxygen-315a8d)](docs/index.html)
+
 
 > [!IMPORTANT]
 > **Protocol Demonstration — QSMP Secure Gateway Available**
 >
-> This repository contains the QSMD (QSMP Duplex) protocol library and client/server demonstrations for **key exchange (KEX) and protocol evaluation only**.
+> This repository contains the **public QSMD protocol library and native regression tests** for research, cryptographic review and proof-of-concept evaluation. The historical Sender/Listener projects are not part of the current public distribution.
 >
 > The commercial **QSMP Secure Gateway** adds protected IPv4/IPv6 routing on Windows and Linux, managed peer trust, graphical and command-line administration, symmetric and asymmetric ratchet controls, live security telemetry, authenticated audit, diagnostics, and signed update staging.
 >
@@ -30,6 +28,11 @@
 > The **SIMPLEX** (one-way trust, optimised throughput) variant is maintained in a [separate repository](https://github.com/QRCS-CORP/QSMS).
 
 ---
+
+> **Public proof of concept · Native C library and tests**  
+> [Implementation Assurance](Assurance/README.md) · [Protocol test runner](Tests/README.md) · [Specification](docs/pdf/qsmp_specification.pdf) · [Doxygen](docs/index.html)  
+> The Assurance catalogue contains source-matched Linux execution logs, manifests and open design/platform qualification gates. The commercial QSMDE SDK is maintained separately.
+
 
 ## Documentation
 
@@ -66,14 +69,14 @@ The native proof-of-concept protocol core is self-contained; the separately lice
 
 ## Cryptographic Primitives
 
-QSMD is built exclusively on algorithms from the NIST Post-Quantum Cryptography standardization process and NIST FIPS standards.
+QSMD uses ML-KEM, ML-DSA and SLH-DSA alongside QRCS cryptographic constructions and Classic McEliece. The applicable standardization status depends on the algorithm: Classic McEliece is not a FIPS 203 KEM.
 
 ### Key Encapsulation (KEM)
 
 | Algorithm | NIST Security Level | Standard |
 |---|---|---|
-| ML-KEM (Kyber) | 1 / 3 / 5 / 6 | NIST FIPS 203 |
-| Classic McEliece | 1 / 3 / 5 / 6 / 7 | NIST PQC Selected |
+| ML-KEM (Kyber) | 1 / 3 / 5 | NIST FIPS 203 (standard parameter sets) |
+| Classic McEliece | 1 / 3 / 5 and extended configurations | Non-FIPS KEM |
 
 Each handshake performs two independent KEM exchanges — one from each peer — producing two separate shared secrets. Both secrets are combined with the session transcript hash to derive the final session keys. A fresh ephemeral encapsulation key pair is generated by each party for its respective exchange, and all private keys are destroyed immediately after decapsulation.
 
@@ -82,34 +85,25 @@ Each handshake performs two independent KEM exchanges — one from each peer —
 | Algorithm | NIST Security Level | Standard |
 |---|---|---|
 | ML-DSA (Dilithium) | 2 / 3 / 5 | NIST FIPS 204 |
-| SLH-DSA (SPHINCS+) | 2 / 3 / 5 / 6 | NIST FIPS 205 |
+| SLH-DSA (SPHINCS+) | 1 / 3 / 5 (SHAKE s profiles) | NIST FIPS 205 |
 
 Both parties sign their ephemeral public encapsulation keys during the handshake. Each party verifies the peer's signature against the pre-distributed public verification key before accepting the encapsulation key. This ensures that neither party can be substituted by an active attacker, even if network traffic is fully controlled.
 
-> For maximum security, the McEliece / SPHINCS+ combination is recommended.  
-> For a balance of performance and security, Dilithium / Kyber or Dilithium / McEliece are recommended.
+> The preferred pairing depends on the threat model, message size, memory budget and measured platform performance. Avoid treating any KEM/signature combination as universally optimal.
 
-### Supported Algorithm Combinations
+### Supported Algorithm Combinations — QSMD (public Duplex)
 
-| KEM | Signature | Notes |
-|---|---|---|
-| Kyber-S1 | Dilithium-S1 | |
-| Kyber-S3 | Dilithium-S3 | |
-| Kyber-S5 | Dilithium-S5 | Recommended balanced configuration |
-| Kyber-S6 | Dilithium-S5 | |
-| McEliece-S1 | Dilithium-S1 | |
-| McEliece-S3 | Dilithium-S3 | |
-| McEliece-S5 | Dilithium-S5 | |
-| McEliece-S6 | Dilithium-S5 | |
-| McEliece-S7 | Dilithium-S5 | |
-| McEliece-S1 | SPHINCS+-S1 (f/s) | |
-| McEliece-S3 | SPHINCS+-S3 (f/s) | |
-| McEliece-S5 | SPHINCS+-S5 (f/s) | Recommended maximum-security configuration |
-| McEliece-S6 | SPHINCS+-S5 (f/s) | |
-| McEliece-S7 | SPHINCS+-S6 (f/s) | Extended, nonstandard parameter pairing; inspect its precise security basis and implementation separately |
+**Protocol:** mutual authentication; both peers possess long-term signature identities, and each authenticates the other before accepting its KEM public key. Duplex uses two KEM contributions in its cSHAKE-512 derivation and supports symmetric **and** asymmetric rekeying in the synchronized native owner.
 
+| Target category | Public: ML-KEM + ML-DSA | Public: McEliece + matching signature | Private SDK only: FrodoKEM / HQC |
+|---|---|---|---|
+| **1** | ML-KEM-512 + ML-DSA-44 | McEliece-3488 + ML-DSA-44 **or** SLH-DSA-SHAKE-128s | FrodoKEM-640-SHAKE / HQC-128 |
+| **3** | ML-KEM-768 + ML-DSA-65 | McEliece-4608 + ML-DSA-65 **or** SLH-DSA-SHAKE-192s | FrodoKEM-976-SHAKE / HQC-192 |
+| **5** | ML-KEM-1024 + ML-DSA-87 | McEliece-6688 + ML-DSA-87 **or** SLH-DSA-SHAKE-256s | FrodoKEM-1344-SHAKE / HQC-256 |
 
-> **Configuration note:** The combinations above describe historical source configurations and extensions. Verify compiled selection and dependent QSC parameter availability before treating a row as tested or supported in a particular build. Nonstandard extensions are not NIST FIPS 203/205 parameter sets.
+The target category is set by the encapsulation scheme and the chosen signature **must meet or exceed** that category. ML-DSA-44 has NIST signature category **2**, and therefore satisfies the category-1 KEM pairing. The public protocol also has legacy extended McEliece and ML-KEM selections in some configurations; these are not interchangeable with the standardized category-1/3/5 profiles and require their own compile-time and qualification checks. The McEliece column shows the matched SLH-DSA *s* profile; additional legacy variants must be checked against the exact build. **The fourth column is informational only:** FrodoKEM and HQC belong exclusively to the private commercial SDK; the public core does not compile these profile choices.
+
+**Commercial-only families:** [QSMDE](https://github.com/QRCS-CORP/QSMDE) adds [FrodoKEM-640/976/1344-SHAKE and HQC-128/192/256](https://github.com/QRCS-CORP/QSMDE) with matched ML-DSA or SLH-DSA signatures. They are **not** part of the public QSMD POC source; see the QSMDE README for its full private profile matrix. Profile identity, wire revisions and protocol roles must match exactly.
 
 ### Symmetric AEAD Cipher
 
@@ -215,74 +209,33 @@ Asymmetric Ratchet (legacy compilation when QSMD_ASYMMETRIC_RATCHET is defined):
 |---|---|
 | Windows | Visual Studio 2022 or newer |
 | macOS | Clang via Xcode or Homebrew |
-| Linux | GCC or Clang (C23-capable) |
+| Linux | GCC or Clang (C11-capable) |
 | Dependency | [QSC Library](https://github.com/QRCS-CORP/QSC) |
 
 ---
 
 ### Windows (MSVC)
 
-The Visual Studio solution contains three projects: **QSMD** (library), **Listener**, and **Sender**. The QSMD library is expected in a folder parallel to the Server and Client project folders.
+The **public distribution contains the QSMD native library and tests**. The former interactive Sender/Listener projects have been removed from the public project and must not be treated as prerequisites. Build QSC first and then the protocol library, using consistent preprocessor definitions, structure layouts and instruction-set settings across the dependency and consumers.
 
-> **Critical:** The `Enable Enhanced Instruction Set` property must be set to the **same value** across the QSC library, the QSMD library, and all application projects in both Debug and Release configurations. Mismatched intrinsics settings produce ABI-incompatible struct layouts and are a source of undefined behaviour.
+1. Use Visual Studio 2022 or a compatible MSVC C toolchain.
+2. Configure QSC and QSMD for the same architecture and compatible ISA flags in Debug and Release.
+3. Build the native library; run the source-matched tests through the supplied qualification runner where supported.
+4. Record compiler identity, flags, QSC commit/archive identity, and test results in [Assurance](Assurance/README.md).
 
-**Build order:**
-1. Build the **QSC** library
-2. Build the **QSMD** library
-3. Build **Listener** and **Sender**
+**Windows/MSVC qualification has not been demonstrated by the accompanying QSC(8) Linux logs.** Do not represent the historical interactive-console walkthroughs as current public examples.
 
-**Include path configuration:**  
-If the library files are not at their default locations, update the include paths in each project under:  
-`Configuration Properties → C/C++ → General → Additional Include Directories`
+#### Native protocol test (source-matched)
 
-Default paths:
-- `$(SolutionDir)QSMD`
-- `$(SolutionDir)..\QSC\QSC`
-
-Ensure each application project's **References** property includes the QSMD library, and that the QSMD library references the QSC library.
-
-#### Local Protocol Test (Visual Studio)
-```
-1. Set QSMD Listener as the startup project and run it.
-   On first run the listener generates a signing keypair automatically:
-
-   listener> The private-key was not detected, generating a new private/public keypair...
-   listener> The publickey has been saved to C:\Users\stepp\Documents\QSMD\listener_public_key.qpkey
-   listener> Distribute the public-key to intended clients.
-   listener> Waiting for a connection...
-   listener>
-
-2. Right-click QSMD Sender in the Solution Explorer → Debug → Start New Instance.
-   Enter the loopback address and the path to the listener's public key when prompted.
-   On first run the sender also generates its own signing keypair:
-
-   sender> Enter the destination IPv4 address, ex. 192.168.1.1
-   sender> 127.0.0.1
-   sender> Enter the path of the listener's public key:
-   sender> C:\Users\stepp\Documents\QSMD\listener_public_key.qpkey
-   sender> The private-key was not detected, generating a new private/public keypair...
-   sender> The publickey has been saved to C:\Users\stepp\Documents\QSMD\sender_public_key.qpkey
-   sender> Distribute the public-key to intended clients.
-   sender>
-
-   Both parties complete mutual authentication and the five-pass key exchange.
-   The encrypted tunnel is established. Messages typed in either console are
-   transmitted over the post-quantum secure channel.
-```
-
-> Both the listener's and sender's public key files (`.qpkey`) are generated once and persist across restarts. Each operator must distribute their own public key file to the other party out-of-band before the first connection. On subsequent starts, existing key pairs are loaded automatically.
+The current test entry point is [Tests/README.md](Tests/README.md). Run tests against the source and QSC dependency version identified by the Assurance manifest; a successful build or an empty CTest run is not a test pass. The test scripts presently document the Linux scalar campaign and do not replace a Windows/MSVC native test receipt.
 
 ---
 
-### macOS / Linux (Eclipse)
+### macOS / Linux (native source and historical IDE projects)
 
-The QSC and QSMD library projects, along with the Server and Client projects, have been tested with the Eclipse IDE on Ubuntu and macOS.
+The source is portable C, and the current reproducer uses GCC/Clang on Linux with an explicitly constructed QSC static dependency. Some historical IDE metadata and CMake targets can still reference removed public demonstration projects; reconcile those build inventories before relying on a clean checkout for automated platform builds.
 
-Eclipse project files (`.project`, `.cproject`, `.settings`) are located in platform-specific subdirectories under the `Eclipse` folder. Copy the files from `Eclipse/Ubuntu/<project-name>` or `Eclipse/MacOS/<project-name>` directly into the folder containing each project's source files.
-
-To create a project in Eclipse: select **C/C++ Project → Create an empty project** and use the same name as the source folder. Eclipse will load all settings automatically. Repeat for each project. GCC and Clang project files differ — select the set that matches your platform.
-
-The default Eclipse projects are configured with no enhanced instruction extensions. Add flags as needed for your target hardware.
+The current Linux qualification commands and supported flags are documented in [Tests/README.md](Tests/README.md). macOS and ARM qualification require distinct execution evidence. The compiler flags below are a reference for deliberate ISA-specific builds, not a recommendation to enable every instruction set on every host.
 
 #### Compiler Flag Reference
 
@@ -332,7 +285,7 @@ The opt-in `QSMD_RATCHET_SYNC_INTEGRATION` configuration provides a native synch
 | Protocol source | [Source/QSMD/](Source/QSMD/) | Native implementation and compile-time selection |
 | Native regression tests | [Tests/README.md](Tests/README.md) | Named tests, execution runner and reproductions |
 | Assurance catalogue | [Assurance/README.md](Assurance/README.md) | Source/dependency revisions, raw logs, checksums, results and open claims |
-| Command-line demonstrations | [Sender](Source/Sender/) and [Listener](Source/Listener/) | Standalone protocol examples, not an SDK ABI contract |
+| Public implementation | [Native library](Source/QSMD/) | The public distribution has no Sender/Listener console projects |
 
 The Linux source-matched qualification runner is available after applying the matching Tests and Assurance repository overlays and supplying a compatible QSC source checkout:
 
