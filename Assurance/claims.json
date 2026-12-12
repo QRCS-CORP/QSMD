@@ -13,6 +13,18 @@
         "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/test-records.json"
       ],
       "acceptance": "review pending current-commit applicability"
+    },
+    {
+      "id": "QSMP-06-CI-Qualification",
+      "claim": "Hosted native Windows and Linux representative test execution passed",
+      "result": "PASS",
+      "scope": "16/16 Windows in-memory CTest executions, 10/10 Linux functional groups; not live Windows network or SDK acceptance",
+      "evidence": [
+        "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/ci-receipts.json",
+        "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/windows-msvc-x64.log",
+        "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/linux-gcc-x64.log"
+      ],
+      "acceptance": "engineering scope only"
     }
   ]
 }

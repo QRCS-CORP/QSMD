@@ -1,0 +1,11 @@
+QSMP-06 QSMD - filtered hosted Windows job outcomes
+Run: https://github.com/QRCS-CORP/QSMD/actions/runs/49020611212
+Head: 72705ed64d5d2d63bd663bb72962f8aebdcc934c
+QSC: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+
+Windows MSVC x64 profiles 1-3 | job 150781085143 | 4/4 CTest passed | https://github.com/QRCS-CORP/QSMD/actions/runs/49020611212/job/150781085143
+Windows MSVC x64 profiles 4-6 | job 150781085170 | 4/4 CTest passed | https://github.com/QRCS-CORP/QSMD/actions/runs/49020611212/job/150781085170
+Windows MSVC x64 profiles 7-9 | job 150781084939 | 4/4 CTest passed | https://github.com/QRCS-CORP/QSMD/actions/runs/49020611212/job/150781084939
+Windows MSVC x64 profiles 10-12 | job 150781085308 | 4/4 CTest passed | https://github.com/QRCS-CORP/QSMD/actions/runs/49020611212/job/150781085308
+
+Summary: 16/16 CTest executions passed; legacy repeated in four jobs; profiles 1-12 each passed once. Original full logs are accessible through immutable run/job URLs.
