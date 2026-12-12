@@ -33,6 +33,12 @@
     <ClInclude Include="doxymain.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="ratchet_sync.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="transport.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="qsmd.c">

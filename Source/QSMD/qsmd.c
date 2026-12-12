@@ -1,4 +1,56 @@
+/* 2021-2026 Quantum Resistant Cryptographic Solutions Corporation
+ * All Rights Reserved.
+ *
+ * NOTICE:
+ * This software and all accompanying materials are the exclusive property of
+ * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
+ * and technical concepts contained herein are proprietary to QRCS and are
+ * protected under applicable Canadian, U.S., and international copyright,
+ * patent, and trade secret laws.
+ *
+ * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
+ * - This software includes implementations of cryptographic primitives and
+ *   algorithms that are standardized or in the public domain, such as AES
+ *   and SHA-3, which are not proprietary to QRCS.
+ * - This software also includes cryptographic primitives, constructions, and
+ *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
+ *   related components, which are proprietary to QRCS.
+ * - All source code, implementations, protocol compositions, optimizations,
+ *   parameter selections, and engineering work contained in this software are
+ *   original works of QRCS and are protected under this license.
+ *
+ * LICENSE AND USE RESTRICTIONS:
+ * - This software is licensed under the Quantum Resistant Cryptographic Solutions
+ *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
+ * - Permission is granted solely for non-commercial evaluation, academic research,
+ *   cryptographic analysis, interoperability testing, and feasibility assessment.
+ * - Commercial use, production deployment, commercial redistribution, or
+ *   integration into products or services is strictly prohibited without a
+ *   separate written license agreement executed with QRCS.
+ * - Licensing and authorized distribution are solely at the discretion of QRCS.
+ *
+ * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
+ * Portions of this software may include experimental, novel, or evolving
+ * cryptographic designs. Use of this software is entirely at the user's risk.
+ *
+ * DISCLAIMER:
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
+ * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
+ *
+ * FULL LICENSE:
+ * This software is subject to the Quantum Resistant Cryptographic Solutions
+ * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
+ * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
+ *
+ * Written by: John G. Underhill
+ * Contact: contact@qrcscorp.ca
+ */
+
 #include "qsmd.h"
+#include "transport.h"
 #include "logger.h"
 #include "async.h"
 #include "acp.h"
@@ -8,7 +60,14 @@
 #include "stringutils.h"
 #include "timestamp.h"
 
-#if defined(QSMD_CONFIG_DILITHIUM_KYBER)
+#if defined(QSMD_RATCHET_SYNC_EXPERIMENTAL) || defined(QSMD_RATCHET_SYNC_INTEGRATION)
+#	include "ratchet_sync.h"
+#	if (defined(QSMD_RATCHET_SYNC_EXPERIMENTAL) && !defined(QSMD_KEX_TEST_ENABLED)) || (!defined(QSMD_SYNC_FRAGMENTED) && (!defined(QSMD_CONFIG_DILITHIUM_KYBER) || !defined(QSC_DILITHIUM_S5P87) || !defined(QSC_KYBER_S5K4P1024)))
+#		error The synchronized wire revision requires the default ML-DSA-87/ML-KEM-1024 profile.
+#	endif
+/*! \brief Provisional distinct synchronized profile, bound by the existing KEX transcript and KDF. */
+const char QSMD_CONFIG_STRING[QSMD_CONFIG_SIZE] = QSMD_SYNC_PROFILE;
+#elif defined(QSMD_CONFIG_DILITHIUM_KYBER)
 #	if defined(QSC_DILITHIUM_S1P44) && defined(QSC_KYBER_S1K2P512)
 const char QSMD_CONFIG_STRING[QSMD_CONFIG_SIZE] = "dilithium-s1_kyber-s1_sha3_rcs256";
 #	elif defined(QSC_DILITHIUM_S3P65) && defined(QSC_KYBER_S3K3P768)
@@ -106,69 +165,83 @@ const char QSMD_MESSAGE_STRINGS[QSMD_MESSAGE_STRING_DEPTH][QSMD_MESSAGE_STRING_W
 	"The host received an invalid ratchet request "
 };
 
+/*!
+* \brief Close the network connection between hosts
+*
+* \param cns: A pointer to the connection state structure
+* \param err: The error message
+* \param notify: Notify the remote host connection is closing
+*/
 void qsmd_connection_close(qsmd_connection_state* cns, qsmd_errors err, bool notify)
 {
 	QSMD_ASSERT(cns != NULL);
 
 	if (cns != NULL)
 	{
-		if (qsc_socket_is_connected(&cns->target) == true)
+		if (notify == true)
 		{
-			if (notify == true)
-			{
-				qsmd_network_packet resp = { 0U };
-
-#if defined(QSMD_ASYMMETRIC_RATCHET)
-				qsc_async_mutex_lock(cns->txlock);
-#endif
-				/* build a disconnect message */
-				cns->txseq += 1U;
-				resp.flag = qsmd_flag_general_error_condition;
-				resp.sequence = cns->txseq;
-				resp.msglen = QSMD_MACTAG_SIZE + 1U;
-
-				qsmd_packet_set_utc_time(&resp);
-
-				/* tunnel gets encrypted message */
-				if (cns->exflag == qsmd_flag_session_established)
-				{
-					uint8_t spct[QSMD_HEADER_SIZE + QSMD_MACTAG_SIZE + 1U] = { 0U };
-					uint8_t pmsg[1U] = { 0U };
-
-					resp.pmessage = spct + QSMD_HEADER_SIZE;
-					qsmd_packet_header_serialize(&resp, spct);
-					/* the error is the message */
-					pmsg[0U] = (uint8_t)err;
-
-					/* add the header to aad */
-					qsc_rcs_set_associated(&cns->txcpr, spct, QSMD_HEADER_SIZE);
-					/* encrypt the message */
-					qsc_rcs_transform(&cns->txcpr, resp.pmessage, pmsg, sizeof(pmsg));
-					/* send the message */
-					qsc_socket_send(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
-				}
-				else
-				{
-					/* pre-established phase */
-					uint8_t spct[QSMD_HEADER_SIZE + 1U] = { 0U };
-
-					qsmd_packet_header_serialize(&resp, spct);
-					spct[QSMD_HEADER_SIZE] = (uint8_t)err;
-					/* send the message */
-					qsc_socket_send(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
-				}
-#if defined(QSMD_ASYMMETRIC_RATCHET)
-				qsc_async_mutex_unlock(cns->txlock);
-#endif
-			}
-
+			qsmd_transport_notify(cns, err);
 		}
 
-		/* Release the native handle even after the peer disconnects. */
+		/* The owner closes only after all borrowed operations have returned. */
 		(void)qsc_socket_close_socket(&cns->target);
 	}
 }
 
+/*! \brief Send a terminal notification without closing the borrowed socket.
+* \param cns: Borrowed connection; caller owns transmit ordering.
+* \param err: Protocol status to send.
+* \note Best effort; the owner must shut down and close after the receive worker exits.
+*/
+void qsmd_transport_notify(qsmd_connection_state* cns, qsmd_errors err)
+{
+	qsmd_network_packet resp = { 0U };
+	uint8_t spct[QSMD_HEADER_SIZE + QSMD_MACTAG_SIZE + 1U] = { 0U };
+	uint8_t pmsg[1U] = { 0U };
+
+	if (cns != NULL && qsc_socket_is_connected(&cns->target) == true)
+	{
+#if defined(QSMD_ASYMMETRIC_RATCHET)
+		if (cns->txlock != NULL)
+		{
+			qsc_async_mutex_lock(cns->txlock);
+		}
+#endif
+		if (cns->exflag == qsmd_flag_session_established && cns->txseq != UINT64_MAX)
+		{
+			cns->txseq += 1U;
+			qsmd_header_create(&resp, qsmd_flag_general_error_condition, cns->txseq, QSMD_MACTAG_SIZE + 1U);
+			resp.pmessage = spct + QSMD_HEADER_SIZE;
+			qsmd_packet_header_serialize(&resp, spct);
+			pmsg[0U] = (uint8_t)err;
+			qsc_rcs_set_associated(&cns->txcpr, spct, QSMD_HEADER_SIZE);
+
+			if (qsc_rcs_transform(&cns->txcpr, resp.pmessage, pmsg, sizeof(pmsg)) == true)
+			{
+				(void)qsc_socket_send_all(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
+			}
+		}
+		else if (cns->exflag != qsmd_flag_session_established && err != qsmd_error_none)
+		{
+			resp.pmessage = spct + QSMD_HEADER_SIZE;
+			qsmd_packet_error_message(&resp, err);
+			qsmd_packet_header_serialize(&resp, spct);
+			(void)qsc_socket_send_all(&cns->target, spct, QSMD_HEADER_SIZE + 1U, qsc_socket_send_flag_none);
+		}
+#if defined(QSMD_ASYMMETRIC_RATCHET)
+		if (cns->txlock != NULL)
+		{
+			qsc_async_mutex_unlock(cns->txlock);
+		}
+#endif
+	}
+}
+
+/*!
+* \brief Reset the connection state
+*
+* \param cns: A pointer to the connection state structure
+*/
 void qsmd_connection_state_dispose(qsmd_connection_state* cns)
 {
 	QSMD_ASSERT(cns != NULL);
@@ -178,8 +251,13 @@ void qsmd_connection_state_dispose(qsmd_connection_state* cns)
 		qsc_rcs_dispose(&cns->rxcpr);
 		qsc_rcs_dispose(&cns->txcpr);
 		qsc_memutils_secure_erase((uint8_t*)&cns->target, sizeof(qsc_socket));
+		cns->target.connection = QSC_UNINITIALIZED_SOCKET;
 #if defined(QSMD_ASYMMETRIC_RATCHET)
 		qsc_memutils_secure_erase(cns->rtcs, sizeof(cns->rtcs));
+		qsc_memutils_secure_erase(cns->deckey, sizeof(cns->deckey));
+		qsc_memutils_clear(cns->enckey, sizeof(cns->enckey));
+		qsc_memutils_secure_erase(cns->sigkey, sizeof(cns->sigkey));
+		qsc_memutils_clear(cns->verkey, sizeof(cns->verkey));
 #endif
 		cns->rxseq = 0U;
 		cns->txseq = 0U;
@@ -189,6 +267,15 @@ void qsmd_connection_state_dispose(qsmd_connection_state* cns)
 	}
 }
 
+/*!
+ * \brief Decrypt an error message.
+ *
+ * \param cns A pointer to the QSMD connection state structure.
+ * \param message [const] The serialized error packet.
+ * \param merr A pointer to an \c qsmd_errors error value.
+ *
+ * \return Returns true if the message was decrypted successfully, false on failure.
+ */
 bool qsmd_decrypt_error_message(qsmd_errors* merr, qsmd_connection_state* cns, const uint8_t* message)
 {
 	QSMD_ASSERT(merr != NULL);
@@ -208,17 +295,23 @@ bool qsmd_decrypt_error_message(qsmd_errors* merr, qsmd_connection_state* cns, c
 
 	if (merr != NULL && cns != NULL && message != NULL)
 	{
+#if defined(QSMD_ASYMMETRIC_RATCHET)
+		if (cns->txlock != NULL)
+		{
+			qsc_async_mutex_lock(cns->txlock);
+		}
+#endif
 		if (cns->exflag == qsmd_flag_session_established)
 		{
 			qsmd_packet_header_deserialize(message, &pkt);
 			emsg = message + QSMD_HEADER_SIZE;
 
-			if (pkt.sequence == cns->rxseq + 1U)
+			if (pkt.flag == qsmd_flag_general_error_condition && cns->rxseq != UINT64_MAX && pkt.sequence == cns->rxseq + 1U)
 			{
 				/* anti-replay; verify the packet time */
 				if (qsmd_packet_time_valid(&pkt) == true)
 				{
-					if (pkt.msglen > QSMD_MACTAG_SIZE)
+					if (pkt.msglen == QSMD_MACTAG_SIZE + 1U)
 					{
 						qsc_rcs_set_associated(&cns->rxcpr, message, QSMD_HEADER_SIZE);
 						mlen = pkt.msglen - QSMD_MACTAG_SIZE;
@@ -229,21 +322,41 @@ bool qsmd_decrypt_error_message(qsmd_errors* merr, qsmd_connection_state* cns, c
 							if (qsc_rcs_transform(&cns->rxcpr, dmsg, emsg, mlen) == true)
 							{
 								cns->rxseq += 1;
-								err = (qsmd_errors)dmsg[0U];
+								err = (dmsg[0U] < QSMD_ERROR_STRING_DEPTH) ? (qsmd_errors)dmsg[0U] : qsmd_error_invalid_request;
 								res = true;
+							}
+							else
+							{
+								cns->exflag = qsmd_flag_none;
 							}
 						}
 					}
 				}
 			}
 		}
+#if defined(QSMD_ASYMMETRIC_RATCHET)
+		if (cns->txlock != NULL)
+		{
+			qsc_async_mutex_unlock(cns->txlock);
+		}
+#endif
 	}
 
-	*merr = err;
+	if (merr != NULL)
+	{
+		*merr = err;
+	}
 
 	return res;
 }
 
+/*!
+* \brief Return a pointer to a string description of an error code
+*
+* \param error: The error type
+* 
+* \return Returns a pointer to an error string or NULL
+*/
 const char* qsmd_error_to_string(qsmd_errors error)
 {
 	const char* dsc;
@@ -258,6 +371,14 @@ const char* qsmd_error_to_string(qsmd_errors error)
 	return dsc;
 }
 
+/*!
+* \brief Populate a packet header and set the creation time
+*
+* \param packetout: A pointer to the output packet structure
+* \param flag: The packet flag
+* \param sequence: The packet sequence number
+* \param msglen: The length of the message array
+*/
 void qsmd_header_create(qsmd_network_packet* packetout, qsmd_flags flag, uint64_t sequence, uint32_t msglen)
 {
 	QSMD_ASSERT(packetout != NULL);
@@ -272,6 +393,18 @@ void qsmd_header_create(qsmd_network_packet* packetout, qsmd_flags flag, uint64_
 	}
 }
 
+/*!
+* \brief Validate a packet header and timestamp
+*
+* \param cns: A pointer to the connection state structure
+* \param packetin: A pointer to the input packet structure
+* \param kexflag: The packet flag
+* \param pktflag: The packet flag
+* \param sequence: The packet sequence number
+* \param msglen: The length of the message array
+*
+* \return: Returns the function error state
+*/
 qsmd_errors qsmd_header_validate(qsmd_connection_state* cns, const qsmd_network_packet* packetin, qsmd_flags kexflag, qsmd_flags pktflag, uint64_t sequence, uint32_t msglen)
 {
 	QSMD_ASSERT(cns != NULL);
@@ -285,7 +418,8 @@ qsmd_errors qsmd_header_validate(qsmd_connection_state* cns, const qsmd_network_
 	{
 		if (packetin->flag == qsmd_flag_general_error_condition)
 		{
-			if (packetin->pmessage != NULL)
+			if (packetin->pmessage != NULL && packetin->msglen == QSMD_ERROR_MESSAGE_SIZE && packetin->sequence == QSMD_ERROR_SEQUENCE &&
+				packetin->pmessage[0U] != 0U && packetin->pmessage[0U] < QSMD_ERROR_STRING_DEPTH)
 			{
 				merr = (qsmd_errors)packetin->pmessage[0U];
 			}
@@ -339,6 +473,14 @@ qsmd_errors qsmd_header_validate(qsmd_connection_state* cns, const qsmd_network_
 	return merr;
 }
 
+/*!
+* \brief Generate a QSMD key-pair; generates the public and private asymmetric signature keys.
+*
+* \param pubkey: The public key, distributed to clients
+* \param prikey: The private key, a secret key known only by the server
+* \param keyid: [const] The key identity string
+* \warning On cryptographic generation failure, both output records are cleared. A zero expiration indicates failure.
+*/
 void qsmd_generate_keypair(qsmd_client_verification_key* pubkey, qsmd_server_signature_key* prikey, const uint8_t* keyid)
 {
 	QSMD_ASSERT(prikey != NULL);
@@ -355,7 +497,12 @@ void qsmd_generate_keypair(qsmd_client_verification_key* pubkey, qsmd_server_sig
 		qsc_memutils_copy(prikey->keyid, keyid, QSMD_KEYID_SIZE);
 
 		/* generate the signature key-pair */
-		qsmd_signature_generate_keypair(prikey->verkey, prikey->sigkey, qsc_acp_generate);
+		if (qsmd_signature_generate_keypair(prikey->verkey, prikey->sigkey, qsc_acp_generate) == false)
+		{
+			qsc_memutils_secure_erase(prikey, sizeof(*prikey));
+			qsc_memutils_clear(pubkey, sizeof(*pubkey));
+			return;
+		}
 
 		/* copy the key expiration, config, key-id, and the signatures verification key, to the public key structure */
 		pubkey->expiration = prikey->expiration;
@@ -365,6 +512,13 @@ void qsmd_generate_keypair(qsmd_client_verification_key* pubkey, qsmd_server_sig
 	}
 }
 
+/*!
+* \brief Get the error string description
+*
+* \param emsg: The message enumeration
+* 
+* \return Returns a pointer to the message string or NULL
+*/
 const char* qsmd_get_error_description(qsmd_messages emsg)
 {
 	const char* dsc;
@@ -379,6 +533,13 @@ const char* qsmd_get_error_description(qsmd_messages emsg)
 	return dsc;
 }
 
+/*!
+* \brief Log the message, socket error, and string description
+*
+* \param emsg: The message enumeration
+* \param err: The socket exception enumeration
+* \param msg: [const] The message string
+*/
 void qsmd_log_error(qsmd_messages emsg, qsc_socket_exceptions err, const char* msg)
 {
 	QSMD_ASSERT(msg != NULL);
@@ -416,6 +577,11 @@ void qsmd_log_error(qsmd_messages emsg, qsc_socket_exceptions err, const char* m
 	}
 }
 
+/*!
+* \brief Log a message
+*
+* \param emsg: The message enumeration
+*/
 void qsmd_log_message(qsmd_messages emsg)
 {
 	const char* msg = qsmd_get_error_description(emsg);
@@ -426,6 +592,11 @@ void qsmd_log_message(qsmd_messages emsg)
 	}
 }
 
+/*!
+* \brief Log a system error message
+*
+* \param err: The system error enumerator
+*/
 void qsmd_log_system_error(qsmd_errors err)
 {
 	char mtmp[QSMD_ERROR_STRING_WIDTH * 2U] = { 0 };
@@ -442,6 +613,12 @@ void qsmd_log_system_error(qsmd_errors err)
 	qsmd_logger_write(mtmp);
 }
 
+/*!
+* \brief Log a message and description
+*
+* \param emsg: The message enumeration
+* \param msg: [const] The message string
+*/
 void qsmd_log_write(qsmd_messages emsg, const char* msg)
 {
 	QSMD_ASSERT(msg != NULL);
@@ -469,6 +646,12 @@ void qsmd_log_write(qsmd_messages emsg, const char* msg)
 	}
 }
 
+/*!
+* \brief Clear a packet's state
+*
+* \param packet: Caller-owned packet; pmessage must cover msglen writable bytes.
+* \note Erases payload and resets header without freeing the payload.
+*/
 void qsmd_packet_clear(qsmd_network_packet* packet)
 {
 	QSMD_ASSERT(packet != NULL);
@@ -487,22 +670,38 @@ void qsmd_packet_clear(qsmd_network_packet* packet)
 	}
 }
 
+/*!
+* \brief Decrypt a message and copy it to the message output
+*
+* \param cns: A pointer to the connection state structure
+* \param message: The message output array
+* \param msglen: A pointer receiving the message length
+* \param packetin: [const] A pointer to the input packet structure
+*
+* \return: Returns the function error state
+* \warning The caller must provide accessible packet payload bytes and sufficient plaintext capacity; this legacy API cannot verify actual extents.
+*/
 qsmd_errors qsmd_packet_decrypt(qsmd_connection_state* cns, uint8_t* message, size_t* msglen, const qsmd_network_packet* packetin)
 {
-	QSMD_ASSERT(cns != NULL);
-	QSMD_ASSERT(packetin != NULL);
-	QSMD_ASSERT(message != NULL);
-	QSMD_ASSERT(msglen != NULL);
 
 	uint8_t hdr[QSMD_HEADER_SIZE] = { 0U };
 	qsmd_errors qerr;
 
 	qerr = qsmd_error_invalid_input;
-	*msglen = 0U;
-
-	if (cns != NULL && message != NULL && msglen != NULL && packetin != NULL)
+	if (msglen != NULL)
 	{
-		if (packetin->sequence == cns->rxseq + 1U)
+		*msglen = 0U;
+	}
+
+	if (cns != NULL && message != NULL && msglen != NULL && packetin != NULL && packetin->pmessage != NULL && packetin->msglen <= QSMD_MESSAGE_MAX)
+	{
+#if defined(QSMD_ASYMMETRIC_RATCHET)
+		if (cns->txlock != NULL)
+		{
+			qsc_async_mutex_lock(cns->txlock);
+		}
+#endif
+		if (packetin->flag == qsmd_flag_encrypted_message && cns->rxseq != UINT64_MAX && packetin->sequence == cns->rxseq + 1U)
 		{
 			if (cns->exflag == qsmd_flag_session_established)
 			{
@@ -525,6 +724,7 @@ qsmd_errors qsmd_packet_decrypt(qsmd_connection_state* cns, uint8_t* message, si
 						else
 						{
 							*msglen = 0U;
+							cns->exflag = qsmd_flag_none;
 							qerr = qsmd_error_authentication_failure;
 						}
 					}
@@ -548,30 +748,51 @@ qsmd_errors qsmd_packet_decrypt(qsmd_connection_state* cns, uint8_t* message, si
 		{
 			qerr = qsmd_error_packet_unsequenced;
 		}
+#if defined(QSMD_ASYMMETRIC_RATCHET)
+		if (cns->txlock != NULL)
+		{
+			qsc_async_mutex_unlock(cns->txlock);
+		}
+#endif
 	}
 
 	return qerr;
 }
 
+/*!
+* \brief Encrypt a message and build an output packet
+*
+* \param cns: A pointer to the connection state structure
+* \param packetout: A pointer to the output packet structure
+* \param message: [const] The input message array
+* \param msglen: The length of the message array
+*
+* \return: Returns the function error state
+* \warning The caller must provide payload capacity for msglen plus the authentication tag. A transform failure invalidates the session.
+*/
 qsmd_errors qsmd_packet_encrypt(qsmd_connection_state* cns, qsmd_network_packet* packetout, const uint8_t* message, size_t msglen)
 {
-	QSMD_ASSERT(cns != NULL);
-	QSMD_ASSERT(message != NULL);
-	QSMD_ASSERT(packetout != NULL);
 
 	qsmd_errors qerr;
 
 	qerr = qsmd_error_invalid_input;
 
-	if (cns != NULL && message != NULL && packetout != NULL)
+	if (cns != NULL && message != NULL && packetout != NULL && packetout->pmessage != NULL && msglen <= QSMD_MESSAGE_MAX - QSMD_MACTAG_SIZE && msglen != 0U)
 	{
-		if (cns->exflag == qsmd_flag_session_established && msglen != 0)
+#if defined(QSMD_ASYMMETRIC_RATCHET)
+		if (cns->txlock != NULL)
+		{
+			qsc_async_mutex_lock(cns->txlock);
+		}
+#endif
+		if (cns->txseq != UINT64_MAX && cns->exflag == qsmd_flag_session_established
+#if defined(QSMD_ASYMMETRIC_RATCHET)
+			&& (QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE > QSMD_MESSAGE_MAX || qsc_memutils_zeroed(cns->enckey, sizeof(cns->enckey)) == true)
+#endif
+		)
 		{
 			uint8_t hdr[QSMD_HEADER_SIZE] = { 0U };
 
-#if defined(QSMD_ASYMMETRIC_RATCHET)
-			qsc_async_mutex_lock(cns->txlock);
-#endif
 			/* assemble the encryption packet */
 			cns->txseq += 1U;
 			qsmd_header_create(packetout, qsmd_flag_encrypted_message, cns->txseq, (uint32_t)msglen + QSMD_MACTAG_SIZE);
@@ -580,21 +801,38 @@ qsmd_errors qsmd_packet_encrypt(qsmd_connection_state* cns, qsmd_network_packet*
 			qsmd_packet_header_serialize(packetout, hdr);
 			qsc_rcs_set_associated(&cns->txcpr, hdr, QSMD_HEADER_SIZE);
 			/* encrypt the message */
-			(void)qsc_rcs_transform(&cns->txcpr, packetout->pmessage, message, msglen);
-#if defined(QSMD_ASYMMETRIC_RATCHET)
-			qsc_async_mutex_unlock(cns->txlock);
-#endif
-			qerr = qsmd_error_none;
+			if (qsc_rcs_transform(&cns->txcpr, packetout->pmessage, message, msglen) == true)
+			{
+				qerr = qsmd_error_none;
+			}
+			else
+			{
+				packetout->msglen = 0U;
+				cns->exflag = qsmd_flag_none;
+				qerr = qsmd_error_transmit_failure;
+			}
 		}
 		else
 		{
 			qerr = qsmd_error_channel_down;
 		}
+#if defined(QSMD_ASYMMETRIC_RATCHET)
+		if (cns->txlock != NULL)
+		{
+			qsc_async_mutex_unlock(cns->txlock);
+		}
+#endif
 	}
 
 	return qerr;
 }
 
+/*!
+* \brief Populate a packet structure with an error message
+*
+* \param packet: A pointer to the packet structure
+* \param error: The error type
+*/
 void qsmd_packet_error_message(qsmd_network_packet* packet, qsmd_errors error)
 {
 	QSMD_ASSERT(packet != NULL);
@@ -609,6 +847,12 @@ void qsmd_packet_error_message(qsmd_network_packet* packet, qsmd_errors error)
 	}
 }
 
+/*!
+* \brief Deserialize a byte array to a packet header
+*
+* \param header: [const] Readable QSMD_HEADER_SIZE-byte header.
+* \param packet: Caller-owned destination packet; payload pointer is retained.
+*/
 void qsmd_packet_header_deserialize(const uint8_t* header, qsmd_network_packet* packet)
 {
 	QSMD_ASSERT(header != NULL);
@@ -628,6 +872,12 @@ void qsmd_packet_header_deserialize(const uint8_t* header, qsmd_network_packet* 
 	}
 }
 
+/*!
+* \brief Serialize a packet header to a byte array
+*
+* \param packet: [const] A pointer to the packet structure to serialize
+* \param header: Caller-owned writable QSMD_HEADER_SIZE-byte header.
+*/
 void qsmd_packet_header_serialize(const qsmd_network_packet* packet, uint8_t* header)
 {
 	QSMD_ASSERT(header != NULL);
@@ -647,6 +897,11 @@ void qsmd_packet_header_serialize(const qsmd_network_packet* packet, uint8_t* he
 	}
 }
 
+/*!
+* \brief Sets the local UTC seconds time in the packet header
+*
+* \param packet: A pointer to a network packet
+*/
 void qsmd_packet_set_utc_time(qsmd_network_packet* packet)
 {
 	QSMD_ASSERT(packet != NULL);
@@ -657,6 +912,13 @@ void qsmd_packet_set_utc_time(qsmd_network_packet* packet)
 	}
 }
 
+/*!
+* \brief Checks the local UTC seconds time against the packet sent time for validity within the packet time threshold
+*
+* \param packet: [const] A pointer to a network packet
+*
+* \return Returns true if the packet was received within the valid-time threshold
+*/
 bool qsmd_packet_time_valid(const qsmd_network_packet* packet)
 {
 	QSMD_ASSERT(packet != NULL);
@@ -682,6 +944,14 @@ bool qsmd_packet_time_valid(const qsmd_network_packet* packet)
 	return res;
 }
 
+/*!
+* \brief Compares two public keys for equality
+*
+* \param a: [const] The first public key
+* \param b: [const] The second public key
+*
+* \return Returns true if the certificates are identical
+*/
 bool qsmd_public_key_compare(const qsmd_client_verification_key* a, const qsmd_client_verification_key* b)
 {
 	QSMD_ASSERT(a != NULL);
@@ -708,66 +978,158 @@ bool qsmd_public_key_compare(const qsmd_client_verification_key* a, const qsmd_c
 	return res;
 }
 
+/*! \brief Decodes a bounded legacy public credential without modifying the output on failure.
+* \param pubk: [ qsmd_client_verification_key* ] Caller-owned destination.
+* \param enck: [const char*] Encoded credential, including an optional trailing NUL.
+* \param enclen: [size_t] Accessible input bytes.
+* \return [bool] True only for a complete record of the configured profile.
+*/
 bool qsmd_public_key_decode(qsmd_client_verification_key* pubk, const char* enck, size_t enclen)
 {
-	QSMD_ASSERT(pubk != NULL);
-	QSMD_ASSERT(enck != NULL);
-
-	char dtm[QSC_TIMESTAMP_STRING_SIZE] = { 0 };
+	qsmd_client_verification_key tmp = { 0U };
+	char dtm[QSC_TIMESTAMP_STRING_SIZE] = { 0U };
 	char* pvk;
 	size_t elen;
+	size_t i;
 	size_t spos;
 	size_t slen;
 	bool res;
 
 	res = false;
+	elen = qsmd_public_key_encoding_size();
 
-	if (pubk != NULL && enck != NULL)
+	if (pubk == NULL || enck == NULL || enclen < elen - 2U || enclen > elen + 1U)
 	{
-		spos = sizeof(QSMD_PUBKEY_HEADER) - 1U;
-		++spos;
-
-		slen = sizeof(QSMD_PUBKEY_VERSION) - 1U;
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSMD_PUBKEY_CONFIG_PREFIX) - 1U;
-		slen = sizeof(QSMD_CONFIG_STRING) - 1U;
-
-		qsc_memutils_copy(pubk->config, enck + spos, slen);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSMD_PUBKEY_KEYID_PREFIX) - 1U;
-		qsc_intutils_hex_to_bin(enck + spos, pubk->keyid, QSMD_KEYID_SIZE);
-		spos += (QSMD_KEYID_SIZE * 2U);
-		++spos;
-
-		spos += sizeof(QSMD_PUBKEY_EXPIRATION_PREFIX) - 1U;
-		slen = QSC_TIMESTAMP_STRING_SIZE - 1U;
-		qsc_memutils_copy(dtm, enck + spos, slen);
-		spos += QSC_TIMESTAMP_STRING_SIZE;
-		pubk->expiration = qsc_timestamp_datetime_to_seconds(dtm);
-
-		elen = qsc_encoding_base64_encoded_size(QSMD_ASYMMETRIC_VERIFY_KEY_SIZE);
-		pvk = qsc_memutils_malloc(elen);
-
-		if (pvk != NULL)
-		{
-			qsc_memutils_secure_erase(pvk, elen);
-			elen = qsc_stringutils_remove_line_breaks(pvk, elen, enck + spos, enclen - spos);
-			res = qsc_encoding_base64_decode(pubk->verkey, QSMD_ASYMMETRIC_VERIFY_KEY_SIZE, pvk, elen);
-			qsc_memutils_alloc_free(pvk);
-		}
+		return false;
 	}
 
+	/* Legacy writers may include one terminating NUL in the stored extent. */
+	if (enck[enclen - 1U] == '\0')
+	{
+		--enclen;
+	}
+
+	/* The fixed prefix is fully inside the minimum accepted record extent. */
+	spos = 0U;
+	slen = sizeof(QSMD_PUBKEY_HEADER) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMD_PUBKEY_HEADER, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	if (enck[spos] != '\n')
+	{
+		return false;
+	}
+	++spos;
+	slen = sizeof(QSMD_PUBKEY_VERSION) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMD_PUBKEY_VERSION, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	if (enck[spos] != '\n')
+	{
+		return false;
+	}
+	++spos;
+	slen = sizeof(QSMD_PUBKEY_CONFIG_PREFIX) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMD_PUBKEY_CONFIG_PREFIX, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	slen = sizeof(QSMD_CONFIG_STRING) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMD_CONFIG_STRING, slen) == false || enck[spos + slen] != '\n')
+	{
+		return false;
+	}
+	qsc_memutils_copy(tmp.config, QSMD_CONFIG_STRING, QSMD_CONFIG_SIZE);
+	spos += slen + 1U;
+	slen = sizeof(QSMD_PUBKEY_KEYID_PREFIX) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMD_PUBKEY_KEYID_PREFIX, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	if (qsc_intutils_hex_to_bin_checked(enck + spos, QSMD_KEYID_SIZE * 2U, tmp.keyid, sizeof(tmp.keyid)) == false)
+	{
+		return false;
+	}
+	spos += QSMD_KEYID_SIZE * 2U;
+	if (enck[spos] != '\n')
+	{
+		return false;
+	}
+	++spos;
+	slen = sizeof(QSMD_PUBKEY_EXPIRATION_PREFIX) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMD_PUBKEY_EXPIRATION_PREFIX, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	qsc_memutils_copy(dtm, enck + spos, sizeof(dtm) - 1U);
+	spos += sizeof(dtm) - 1U;
+	tmp.expiration = qsc_timestamp_datetime_to_seconds(dtm);
+	if (tmp.expiration == 0U || enck[spos] != '\n')
+	{
+		return false;
+	}
+	++spos;
+
+	elen = qsc_encoding_base64_encoded_size(QSMD_ASYMMETRIC_VERIFY_KEY_SIZE);
+	pvk = qsc_memutils_malloc(elen + 1U);
+	if (pvk != NULL)
+	{
+		/* Accept the legacy line wrapping and one optional blank line before the footer. */
+		for (i = 0U; i < elen && spos < enclen; ++i)
+		{
+			pvk[i] = enck[spos];
+			++spos;
+			if ((i + 1U) % QSMD_PUBKEY_LINE_LENGTH == 0U)
+			{
+				if (spos >= enclen || enck[spos] != '\n')
+				{
+					break;
+				}
+				++spos;
+			}
+		}
+		if (i == elen)
+		{
+			if (elen % QSMD_PUBKEY_LINE_LENGTH != 0U && spos < enclen && enck[spos] == '\n')
+			{
+				++spos;
+			}
+			if (spos < enclen && enck[spos] == '\n')
+			{
+				++spos;
+			}
+			slen = sizeof(QSMD_PUBKEY_FOOTER) - 1U;
+			if (enclen - spos == slen + 1U && enck[spos + slen] == '\n' &&
+				qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMD_PUBKEY_FOOTER, slen) == true &&
+				qsc_encoding_base64_decoded_size(pvk, elen) == QSMD_ASYMMETRIC_VERIFY_KEY_SIZE)
+			{
+				res = qsc_encoding_base64_decode(tmp.verkey, sizeof(tmp.verkey), pvk, elen);
+			}
+		}
+		qsc_memutils_alloc_free(pvk);
+	}
+	if (res == true)
+	{
+		*pubk = tmp;
+	}
 	return res;
 }
 
+/*! \brief Encodes the legacy public credential into a caller-owned bounded buffer.
+* \param enck: [char*] Destination of at least qsmd_public_key_encoding_size() bytes.
+* \param enclen: [size_t] Accessible destination capacity.
+* \param pubk: [const qsmd_client_verification_key*] Public credential.
+* \return [size_t] Bytes written, excluding optional NUL, or zero on failure.
+*/
 size_t qsmd_public_key_encode(char* enck, size_t enclen, const qsmd_client_verification_key* pubk)
 {
-	QSMD_ASSERT(enck != NULL);
-	QSMD_ASSERT(pubk != NULL);
 
 	char dtm[QSMD_TIMESTAMP_STRING_SIZE] = { 0 };
 	char hexid[(QSMD_KEYID_SIZE * 2U)] = { 0 };
@@ -778,8 +1140,25 @@ size_t qsmd_public_key_encode(char* enck, size_t enclen, const qsmd_client_verif
 
 	spos = 0U;
 
-	if (enck != NULL && pubk != NULL)
+	if (enck != NULL && pubk != NULL && enclen >= qsmd_public_key_encoding_size() && pubk->expiration != 0U)
 	{
+		qsc_timestamp_seconds_to_datetime(pubk->expiration, dtm);
+		if (dtm[0U] == '\0')
+		{
+			return 0U;
+		}
+		elen = qsc_encoding_base64_encoded_size(QSMD_ASYMMETRIC_VERIFY_KEY_SIZE);
+		prvs = qsc_memutils_malloc(elen + 1U);
+		if (prvs == NULL)
+		{
+			return 0U;
+		}
+		if (qsc_encoding_base64_encode(prvs, elen + 1U, pubk->verkey, QSMD_ASYMMETRIC_VERIFY_KEY_SIZE) == false)
+		{
+			qsc_memutils_alloc_free(prvs);
+			return 0U;
+		}
+		qsc_memutils_clear(enck, qsmd_public_key_encoding_size());
 		slen = sizeof(QSMD_PUBKEY_HEADER) - 1U;
 		qsc_memutils_copy(enck, QSMD_PUBKEY_HEADER, slen);
 		spos = slen;
@@ -814,26 +1193,14 @@ size_t qsmd_public_key_encode(char* enck, size_t enclen, const qsmd_client_verif
 		slen = sizeof(QSMD_PUBKEY_EXPIRATION_PREFIX) - 1U;
 		qsc_memutils_copy(enck + spos, QSMD_PUBKEY_EXPIRATION_PREFIX, slen);
 		spos += slen;
-		qsc_timestamp_seconds_to_datetime(pubk->expiration, dtm);
 		slen = QSC_TIMESTAMP_STRING_SIZE - 1U;
 		qsc_memutils_copy(enck + spos, dtm, slen);
 		spos += slen;
 		enck[spos] = '\n';
 		++spos;
 
-		slen = QSMD_ASYMMETRIC_VERIFY_KEY_SIZE;
-		elen = qsc_encoding_base64_encoded_size(slen);
-		prvs = qsc_memutils_malloc(elen);
-
-		if (prvs != NULL)
-		{
-			qsc_memutils_clear(prvs, elen);
-			qsc_encoding_base64_encode(prvs, elen, pubk->verkey, slen);
-			spos += qsc_stringutils_add_line_breaks(enck + spos, enclen - spos, QSMD_PUBKEY_LINE_LENGTH, prvs, elen);
-			qsc_memutils_alloc_free(prvs);
-			enck[spos] = '\n';
-		}
-
+		spos += qsc_stringutils_add_line_breaks(enck + spos, enclen - spos, QSMD_PUBKEY_LINE_LENGTH, prvs, elen);
+		qsc_memutils_alloc_free(prvs);
 		enck[spos] = '\n';
 		++spos;
 		slen = sizeof(QSMD_PUBKEY_FOOTER) - 1U;
@@ -846,6 +1213,11 @@ size_t qsmd_public_key_encode(char* enck, size_t enclen, const qsmd_client_verif
 	return spos;
 }
 
+/*!
+* \brief Get the key encoding string size
+*
+* \return Returns the size of the encoded string
+*/
 size_t qsmd_public_key_encoding_size(void)
 {
 	size_t elen;
@@ -873,6 +1245,13 @@ size_t qsmd_public_key_encoding_size(void)
 	return elen;
 }
 
+/*!
+* \brief Decode a secret signature key structure and copy to an array
+*
+* \param kset: A pointer to the output server key structure
+* \param serk: [const] Readable QSMD_SIGNATURE_KEY_SERIALIZED_SIZE-byte secret record.
+* \warning Raw secret serialization is not encrypted or authenticated.
+*/
 void qsmd_signature_key_deserialize(qsmd_server_signature_key* kset, const uint8_t* serk)
 {
 	QSMD_ASSERT(kset != NULL);
@@ -894,6 +1273,13 @@ void qsmd_signature_key_deserialize(qsmd_server_signature_key* kset, const uint8
 	}
 }
 
+/*!
+* \brief Encode a secret key structure and copy to a string
+*
+* \param serk: Writable QSMD_SIGNATURE_KEY_SERIALIZED_SIZE-byte secret record.
+* \warning Caller must protect and erase the serialized secret record.
+* \param kset: [const] A pointer to the secret server key structure
+*/
 void qsmd_signature_key_serialize(uint8_t* serk, const qsmd_server_signature_key* kset)
 {
 	QSMD_ASSERT(serk != NULL);
@@ -915,6 +1301,14 @@ void qsmd_signature_key_serialize(uint8_t* serk, const qsmd_server_signature_key
 	}
 }
 
+/*!
+* \brief Serialize a packet to a byte array
+*
+* \param packet: [const] Input packet with msglen accessible payload bytes.
+* \param pstream: Caller-owned output of at least QSMD_HEADER_SIZE + packet->msglen bytes.
+* 
+* \return Returns the size of the byte stream
+*/
 size_t qsmd_packet_to_stream(const qsmd_network_packet* packet, uint8_t* pstream)
 {
 	QSMD_ASSERT(packet != NULL);
@@ -942,6 +1336,15 @@ size_t qsmd_packet_to_stream(const qsmd_network_packet* packet, uint8_t* pstream
 	return res;
 }
 
+/*!
+* \brief Deserialize a byte array to a packet
+*
+* \param pstream: [const] The header byte array to deserialize
+* \param packet: A pointer to the packet structure
+* 
+* \return Returns true on a valid stream, false otherwise
+* \warning Legacy API: caller must provide a complete accessible header and payload, and sufficient packet payload capacity.
+*/
 bool qsmd_stream_to_packet(const uint8_t* pstream, qsmd_network_packet* packet)
 {
 	QSMD_ASSERT(packet != NULL);
@@ -962,16 +1365,24 @@ bool qsmd_stream_to_packet(const uint8_t* pstream, qsmd_network_packet* packet)
 		pos += QSMD_SEQUENCE_SIZE;
 		packet->utctime = qsc_intutils_le8to64(pstream + pos);
 		pos += QSMD_TIMESTAMP_SIZE;
-		qsc_memutils_copy(packet->pmessage, pstream + pos, packet->msglen);
+		res = (packet->flag <= (uint8_t)qsmd_flag_general_error_condition &&
+			packet->msglen <= QSMD_MESSAGE_MAX && (packet->msglen == 0U || packet->pmessage != NULL));
 
-		res = (packet->flag <= (uint8_t)qsmd_flag_general_error_condition && 
-			packet->msglen <= QSMD_MESSAGE_MAX);
+		if (res == true && packet->msglen != 0U)
+		{
+			qsc_memutils_copy(packet->pmessage, pstream + pos, packet->msglen);
+		}
 	}
 
 	return res;
 }
 
 #if defined (QSMD_DEBUG_MODE)
+/*!
+* \brief Test the certificate encoding and decoding functions
+*
+* \return Returns true if the encoding tests succeed
+*/
 bool qsmd_certificate_encoding_test(void)
 {
 	qsmd_client_verification_key pcpy = { 0 };
@@ -983,7 +1394,10 @@ bool qsmd_certificate_encoding_test(void)
 	bool res;
 
 	res = false;
-	qsc_acp_generate(keyid, sizeof(keyid));
+	if (qsc_acp_generate(keyid, sizeof(keyid)) == false)
+	{
+		return false;
+	}
 	qsmd_generate_keypair(&pkey, &skey, keyid);
 
 	elen = qsmd_public_key_encoding_size();
@@ -993,12 +1407,14 @@ bool qsmd_certificate_encoding_test(void)
 	{
 		qsc_memutils_clear(enck, elen);
 
-		qsmd_public_key_encode(enck, elen, &pkey);
-		qsmd_public_key_decode(&pcpy, enck, elen);
-
-		res = qsmd_public_key_compare(&pkey, &pcpy);
+		if (qsmd_public_key_encode(enck, elen, &pkey) != 0U && qsmd_public_key_decode(&pcpy, enck, elen) == true)
+		{
+			res = qsmd_public_key_compare(&pkey, &pcpy);
+		}
 		qsc_memutils_alloc_free(enck);
 	}
+
+	qsc_memutils_secure_erase(&skey, sizeof(skey));
 
 	return res;
 }

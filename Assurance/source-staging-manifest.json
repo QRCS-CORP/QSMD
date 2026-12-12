@@ -1,0 +1,67 @@
+{
+  "repository": "QSMD",
+  "upstream_head": "1fe487ed413a6b6310a9129b22750a892ab10ea3",
+  "files": [
+    {
+      "path": "Source/QSMD/client.c",
+      "size": 102002,
+      "sha256": "1aa2f076644a8c049a110b2e51660acf9acc64061d66a9d2c8f3693eda127ef4"
+    },
+    {
+      "path": "Source/QSMD/client.h",
+      "size": 18628,
+      "sha256": "df8a141942ade27959b8ebea456649a383830839cab57fa89419aa5a4cb90dc3"
+    },
+    {
+      "path": "Source/QSMD/doxymain.h",
+      "size": 7311,
+      "sha256": "f562db9969d08f4fe5ac90ec99cea21d26a6788784be981ddb97dc0493dfd5bc"
+    },
+    {
+      "path": "Source/QSMD/kex.c",
+      "size": 66956,
+      "sha256": "91fc0ce273459b542eeb84b0f0f42acc224e48f728337467a9f1dc726e64196b"
+    },
+    {
+      "path": "Source/QSMD/kex.h",
+      "size": 9821,
+      "sha256": "ebe6fcec62d56030632718dbcb83b916213e1a13d4c43e672001d92ea4079da7"
+    },
+    {
+      "path": "Source/QSMD/logger.c",
+      "size": 8818,
+      "sha256": "6f83fc6909a9d2e456311f072b7f00e2512120aca8cdf0bf186bd4c2cdaac56f"
+    },
+    {
+      "path": "Source/QSMD/logger.h",
+      "size": 8130,
+      "sha256": "cb780bb06def124e6cb879f7e13641bf74a5e36106ded655b5f039462f6094a4"
+    },
+    {
+      "path": "Source/QSMD/qsmd.c",
+      "size": 42091,
+      "sha256": "fd89b0ff9b1f1f5149d1b4d3739aae671974b08b81a27e6be6790a250f996275"
+    },
+    {
+      "path": "Source/QSMD/qsmd.h",
+      "size": 40751,
+      "sha256": "6bc2ada31f5ba55856d5d6b78ae1bff1a766e678a92776a6c5051db96f9f6787"
+    },
+    {
+      "path": "Source/QSMD/qsmdcommon.h",
+      "size": 4580,
+      "sha256": "23194d57ad0ce2621f4d7623f6437c616432ee4312fc501b4e258279250ea638"
+    },
+    {
+      "path": "Source/QSMD/ratchet_sync.h",
+      "size": 17680,
+      "sha256": "ee67f8e845dee557d235e54ac9f98dc88afeeda6a496f05ccf80e6ee8e5e78cc"
+    },
+    {
+      "path": "Source/QSMD/transport.h",
+      "size": 5482,
+      "sha256": "a2af5d16e0364b56042af9565544a0987a9188fcb26fa692b6e428499dd414d3"
+    }
+  ],
+  "note": "Not published to GitHub; private source still carries existing research/evaluation notice and is not commercial-release authorized. Source files were copied verbatim from supplied checkpoints; repo paths mapped to Source/."
+}

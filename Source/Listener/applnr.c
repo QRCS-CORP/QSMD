@@ -48,6 +48,8 @@
 #include "ipinfo.h"
 #include "netutils.h"
 #include "stringutils.h"
+#include "transport.h"
+#include "timestamp.h"
 
 static void listener_print_prompt(void)
 {
@@ -173,32 +175,34 @@ static bool listener_senderkey_exists(char fpath[QSC_SYSTEM_MAX_PATH], size_t pa
 	return res;
 }
 
+/*! \brief Loads the explicitly provisioned, single trusted sender credential.
+* \param rvkey: [uint8_t*] Writable QSMD_ASYMMETRIC_VERIFY_KEY_SIZE-byte destination.
+* \param pkid: [const uint8_t*] Responder identifier, validated by the core before invocation.
+* \return [bool] True only for a complete, unexpired pinned credential; false otherwise.
+* \warning Single-peer demonstration only; the legacy request does not carry a sender identifier.
+*/
 static bool listener_key_query(uint8_t* rvkey, const uint8_t* pkid)
 {
-	qsmd_client_verification_key ckey = { 0 };
-	char fpath[QSC_SYSTEM_MAX_PATH] = { 0 };
+	qsmd_client_verification_key ckey = { 0U };
+	char fpath[QSC_SYSTEM_MAX_PATH] = { 0U };
 	char* spub;
 	size_t elen;
+	size_t rlen;
+	uint64_t now;
 	bool res;
 
-	(void)pkid;
 	res = false;
 
-	/* Note: This is where you would check a set of public key files,
-	   using a list of key-ids and corresponding filenames,
-	   comparing them to the pkid to match the correct key,
-	   and returning the correct key or false if not found. */
-
-	if (listener_senderkey_exists(fpath, sizeof(fpath)) == true)
+	if (rvkey != NULL && pkid != NULL && listener_senderkey_exists(fpath, sizeof(fpath)) == true)
 	{
 		elen = qsmd_public_key_encoding_size();
-		spub = qsc_memutils_malloc(elen);
+		spub = qsc_memutils_malloc(elen + 1U);
 
 		if (spub != NULL)
 		{
-			qsc_memutils_clear(spub, elen);
-			qsc_fileutils_copy_file_to_stream(fpath, spub, elen);
-			res = qsmd_public_key_decode(&ckey, spub, elen);
+			rlen = qsc_fileutils_copy_file_to_stream(fpath, spub, elen + 1U);
+			now = qsc_timestamp_datetime_utc();
+			res = (rlen <= elen && qsmd_public_key_decode(&ckey, spub, rlen) == true && now != 0U && ckey.expiration >= now);
 			qsc_memutils_alloc_free(spub);
 
 			if (res == true)
@@ -207,7 +211,7 @@ static bool listener_key_query(uint8_t* rvkey, const uint8_t* pkid)
 			}
 		}
 	}
-	
+
 	return res;
 }
 
@@ -265,8 +269,11 @@ static bool listener_key_dialogue(qsmd_server_signature_key* prik, qsmd_client_v
 				if (spub != NULL)
 				{
 					qsc_memutils_clear(spub, elen);
-					qsmd_public_key_encode(spub, elen, pubk);
-					res = qsc_fileutils_copy_stream_to_file(fpath, spub, elen);
+					res = (qsmd_public_key_encode(spub, elen, pubk) != 0U);
+					if (res == true)
+					{
+						res = qsc_fileutils_copy_stream_to_file(fpath, spub, elen);
+					}
 
 					if (res == true)
 					{
@@ -343,6 +350,7 @@ static void listener_send_loop(qsmd_connection_state* cns)
 	{
 		if (qsc_consoleutils_line_contains(sin, "qsmd quit"))
 		{
+			qsmd_transport_notify(cns, qsmd_error_none);
 			break;
 		}
 #if defined(QSMD_ASYMMETRIC_RATCHET)
@@ -361,11 +369,22 @@ static void listener_send_loop(qsmd_connection_state* cns)
 		{
 			if (mlen > 0U)
 			{
-				/* convert the packet to bytes */
-				qsmd_packet_encrypt(cns, &pkt, (const uint8_t*)sin, mlen);
+				/* A pending or failed session must not transmit a stale packet. */
+				if (qsmd_packet_encrypt(cns, &pkt, (const uint8_t*)sin, mlen) == qsmd_error_none)
+				{
+					mlen = qsmd_packet_to_stream(&pkt, msgstr);
+					slen = qsc_socket_send_all(&cns->target, msgstr, mlen, qsc_socket_send_flag_none);
+					if (slen != mlen)
+					{
+						qsc_memutils_clear((uint8_t*)sin, sizeof(sin));
+						break;
+					}
+				}
+				else
+				{
+					listener_print_error(qsmd_error_channel_down);
+				}
 				qsc_memutils_clear((uint8_t*)sin, sizeof(sin));
-				mlen = qsmd_packet_to_stream(&pkt, msgstr);
-				slen = qsc_socket_send(&cns->target, msgstr, mlen, qsc_socket_send_flag_none);
 			}
 		}
 
@@ -378,7 +397,7 @@ static void listener_send_loop(qsmd_connection_state* cns)
 		}
 	}
 
-	qsmd_connection_close(cns, qsmd_error_none, true);
+	/* Session owner shuts down, joins and closes when this callback returns. */
 }
 
 int main(void)

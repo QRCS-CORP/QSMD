@@ -50,7 +50,15 @@
  */
 
 #ifndef QSMD_CLIENT_H
+/*! \brief QSMD client header inclusion guard. */
 #define QSMD_CLIENT_H
+
+/*! \note Legacy session callbacks borrow the connection only for the duration of the call.
+* The sending callback must return cooperatively when socket I/O fails or the application stops.
+* Socket shutdown signals transport interruption; the session owner closes and disposes after joining the receiver.
+* Do not close or dispose a borrowed connection from a callback. Concurrent encrypt/send and ratchet ordering
+* remains caller-coordinated; quiesce peer traffic for ratchet operations.
+*/
 
 #include "qsmd.h"
 #include "rcs.h"
@@ -62,8 +70,8 @@
  *
  * \details
  * This header file defines the client-side functions for the Quantum Secure Messaging Protocol (QSMD).
- * QSMD is a post-quantum secure messaging protocol that supports both Duplex and Simplex key exchange
- * mechanisms over IPv4 and IPv6 networks. These functions enable QSMD clients to initiate secure connections,
+ * QSMD implements mutually authenticated Duplex key exchange over IPv4 and IPv6 networks.
+ * These functions enable QSMD clients to initiate secure connections,
  * perform key exchanges, and manage cryptographic ratchet operations during an active session.
  *
  * The QSMD client functionality provided in this header includes:
@@ -79,14 +87,11 @@
  *   - Establishes secure, bi-directional (mutually authenticated) communication channels using the Duplex protocol.
  *   - Supports connection establishment over both IPv4 and IPv6.
  *
- * - **Simplex Key Exchange Connections:**
- *   - Establishes unidirectional secure connections (where the client typically verifies the server's identity)
- *     using the Simplex protocol.
- *   - Supports connection establishment over both IPv4 and IPv6.
+ * - **Legacy Simplex declarations:** retained for source compatibility; this archive has no corresponding definitions.
  *
  * - **Listener Functions:**
  *   - Functions that start a network listener (acting as a server) to accept incoming connections and perform
- *     either the Simplex or Duplex key exchange protocols. In Duplex mode, an additional key query callback is
+ *     the Duplex key exchange protocol. A key query callback is
  *     provided to identify the correct public key based on a given identifier.
  *
  * All connection functions accept callback functions for sending and receiving data over the QSMD connection,
@@ -116,6 +121,8 @@
  * \param cns A pointer to the current QSMD connection state structure.
  *
  * \return Returns true if the ratchet request was successfully sent to the remote host, otherwise false.
+ * \warning Use only with quiescent peer traffic and no other outstanding ratchet. A sent request is not confirmation of peer completion.
+ * \note Classic McEliece public keys exceed the current ratchet frame limit; the operation returns false for these profiles.
  */
 QSMD_EXPORT_API bool qsmd_duplex_send_asymmetric_ratchet_request(qsmd_connection_state* cns);
 #endif
@@ -131,6 +138,7 @@ QSMD_EXPORT_API bool qsmd_duplex_send_asymmetric_ratchet_request(qsmd_connection
  * \param cns A pointer to the current QSMD connection state structure.
  *
  * \return Returns true if the symmetric ratchet request was successfully sent, otherwise false.
+ * \warning Requires the ratchet feature and quiescent traffic in both directions. A pending asymmetric ratchet rejects this operation.
  */
 QSMD_EXPORT_API bool qsmd_duplex_send_symmetric_ratchet_request(qsmd_connection_state* cns);
 
@@ -195,6 +203,7 @@ QSMD_EXPORT_API qsmd_errors qsmd_client_duplex_connect_ipv6(const qsmd_server_si
  * \param receive_callback A pointer to the receive callback function that processes incoming data from the server.
  *
  * \return Returns a value of type \c qsmd_errors representing the outcome of the connection and key exchange process.
+  * \warning Legacy declaration only: no implementation is supplied by the QSMD archive.
  */
 QSMD_EXPORT_API qsmd_errors qsmd_client_simplex_connect_ipv4(const qsmd_client_verification_key* pubk, 
 	const qsc_ipinfo_ipv4_address* address, uint16_t port, 
@@ -216,6 +225,7 @@ QSMD_EXPORT_API qsmd_errors qsmd_client_simplex_connect_ipv4(const qsmd_client_v
  * \param receive_callback A pointer to the receive callback function that processes incoming server data.
  *
  * \return Returns a value of type \c qsmd_errors indicating the status of the connection and key exchange.
+  * \warning Legacy declaration only: no implementation is supplied by the QSMD archive.
  */
 QSMD_EXPORT_API qsmd_errors qsmd_client_simplex_connect_ipv6(const qsmd_client_verification_key* pubk, 
 	const qsc_ipinfo_ipv6_address* address, uint16_t port, 
@@ -236,6 +246,7 @@ QSMD_EXPORT_API qsmd_errors qsmd_client_simplex_connect_ipv6(const qsmd_client_v
  * \param receive_callback A pointer to the receive callback function that processes incoming client data.
  *
  * \return Returns a value of type \c qsmd_errors representing the result of initializing the listener and key exchange.
+  * \warning Legacy declaration only: no implementation is supplied by the QSMD archive.
  */
 QSMD_EXPORT_API qsmd_errors qsmd_client_simplex_listen_ipv4(const qsmd_server_signature_key* kset, 
 	void (*send_func)(qsmd_connection_state*), 
@@ -254,6 +265,7 @@ QSMD_EXPORT_API qsmd_errors qsmd_client_simplex_listen_ipv4(const qsmd_server_si
  * \param receive_callback A pointer to the receive callback function that processes data received from clients.
  *
  * \return Returns a value of type \c qsmd_errors indicating the success or failure of the listener setup and key exchange.
+  * \warning Legacy declaration only: no implementation is supplied by the QSMD archive.
  */
 QSMD_EXPORT_API qsmd_errors qsmd_client_simplex_listen_ipv6(const qsmd_server_signature_key* kset, 
 	void (*send_func)(qsmd_connection_state*), 
@@ -271,7 +283,7 @@ QSMD_EXPORT_API qsmd_errors qsmd_client_simplex_listen_ipv6(const qsmd_server_si
  * \param kset [const] A pointer to the QSMD server signature key used for signing messages.
  * \param send_func A pointer to the send callback function responsible for transmitting messages.
  * \param receive_callback A pointer to the receive callback function used to process incoming client data.
- * \param key_query A pointer to a key-query function that, given a public key identifier, returns the corresponding public key.
+ * \param key_query A pointer to a key-query function that, given the local responder identifier, returns the provisioned initiator verification key. The legacy wire request does not identify the initiator separately; the callback must enforce trust, expiry and revocation.
  *
  * \return Returns a value of type \c qsmd_errors representing the outcome of the listener initialization and key exchange.
  */
@@ -292,7 +304,7 @@ QSMD_EXPORT_API qsmd_errors qsmd_client_duplex_listen_ipv4(const qsmd_server_sig
  * \param kset [const] A pointer to the QSMD server signature key used for signing messages.
  * \param send_func A pointer to the send callback function that handles outgoing message transmission.
  * \param receive_callback A pointer to the receive callback function used to process incoming data from the connected host.
- * \param key_query A pointer to a key-query function that identifies and returns the appropriate public key for a provided key identifier.
+ * \param key_query A pointer to a key-query function that returns the provisioned initiator verification key for the local responder identifier. The callback must enforce trust, expiry and revocation; the request does not carry a separate initiator identifier.
  *
  * \return Returns a value of type \c qsmd_errors indicating the status of the listener setup and key exchange operation.
  */

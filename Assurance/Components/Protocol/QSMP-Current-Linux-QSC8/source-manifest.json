@@ -1,0 +1,30 @@
+{
+  "record_type": "source_staging_manifest",
+  "generation_utc": "2026-12-12T02:05:55+00:00",
+  "product": "QSMD",
+  "source_tree_sha256": "67bcb591f5d9da0cd1e1218f5a19c43f7df06ba07bdad6616a0e0220fd690a31",
+  "source_files_sha256": {
+    "Source/QSMD/client.c": "1aa2f076644a8c049a110b2e51660acf9acc64061d66a9d2c8f3693eda127ef4",
+    "Source/QSMD/client.h": "df8a141942ade27959b8ebea456649a383830839cab57fa89419aa5a4cb90dc3",
+    "Source/QSMD/doxymain.h": "f562db9969d08f4fe5ac90ec99cea21d26a6788784be981ddb97dc0493dfd5bc",
+    "Source/QSMD/kex.c": "91fc0ce273459b542eeb84b0f0f42acc224e48f728337467a9f1dc726e64196b",
+    "Source/QSMD/kex.h": "ebe6fcec62d56030632718dbcb83b916213e1a13d4c43e672001d92ea4079da7",
+    "Source/QSMD/logger.c": "6f83fc6909a9d2e456311f072b7f00e2512120aca8cdf0bf186bd4c2cdaac56f",
+    "Source/QSMD/logger.h": "cb780bb06def124e6cb879f7e13641bf74a5e36106ded655b5f039462f6094a4",
+    "Source/QSMD/qsmd.c": "fd89b0ff9b1f1f5149d1b4d3739aae671974b08b81a27e6be6790a250f996275",
+    "Source/QSMD/qsmd.h": "6bc2ada31f5ba55856d5d6b78ae1bff1a766e678a92776a6c5051db96f9f6787",
+    "Source/QSMD/qsmdcommon.h": "23194d57ad0ce2621f4d7623f6437c616432ee4312fc501b4e258279250ea638",
+    "Source/QSMD/ratchet_sync.h": "ee67f8e845dee557d235e54ac9f98dc88afeeda6a496f05ccf80e6ee8e5e78cc",
+    "Source/QSMD/transport.h": "a2af5d16e0364b56042af9565544a0987a9188fcb26fa692b6e428499dd414d3"
+  },
+  "QSC_8_archive_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
+  "QSC_static_library_sha256": "0687c5f4e850c5610c1ae1cbb1d119c47d8d290e8386a6261e2021ec414021e1",
+  "environment": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "clang": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)"
+  },
+  "git_commit_for_staged_source": null,
+  "note": "Source is staged from uploaded archives and current restoration, not claimed to match a committed GitHub tree."
+}

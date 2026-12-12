@@ -1,0 +1,219 @@
+{
+  "product": "QSMD",
+  "distribution": "public proof of concept",
+  "base_commit": "1fe487ed413a6b6310a9129b22750a892ab10ea3",
+  "changed_files": {
+    ".github/workflows/build.yml": {
+      "sha256": "d9820611a2abe8b6a39a1a42f8572d5f97f909395267c99685d8a6be62ca951d",
+      "size": 801
+    },
+    ".github/workflows/native-assurance.yml": {
+      "sha256": "7f118e69f5c3c2e6171cb0aab75a6995d5b01cef2a4ba6ce5481955ee4a9b457",
+      "size": 1318
+    },
+    "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Harness/qsmd-baseline.c": {
+      "sha256": "4499f3aa49833ef48b3c8953eaea2e8917117de1a216454ac8764315ae3d67f2",
+      "size": 3468
+    },
+    "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Harness/qsmd-synchronized.c": {
+      "sha256": "df8c701300fd5b8b312069736fb4b4431ff57bd61e45796ac4a38004d0384881",
+      "size": 15097
+    },
+    "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/README.md": {
+      "sha256": "e06acc1f7bfa49b7fcac120b1f3395c2a671e917e3ac446aaf1d70924305aa57",
+      "size": 867
+    },
+    "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsmd-public-baseline-build.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsmd-public-baseline-run.log": {
+      "sha256": "93a0cc2869258faebd0fd09052fd4adb9a89a55a2495542d44141e3df9da1509",
+      "size": 168
+    },
+    "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/test-records.json": {
+      "sha256": "a70f12e57fa0e0542cfd561d9004c849ff76811ee118533332dacc4a46406a3c",
+      "size": 841
+    },
+    "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/README.md": {
+      "sha256": "3b1013cb6070e1f6fb3c6de6e6a58602200793ab51b7dea75210e1e02bd9807c",
+      "size": 1409
+    },
+    "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/clang-legacy.log": {
+      "sha256": "dbd420f02cece7d8bd8e5ea244b22b6936b4529fbb38064845529da16189f18c",
+      "size": 171
+    },
+    "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/clang-synchronized.log": {
+      "sha256": "0f1e66b46ab50343c8fade9503696c0d46601f5a118ea9739f1b19e50eb26beb",
+      "size": 389
+    },
+    "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/gcc-asan-ubsan-lsan-legacy.log": {
+      "sha256": "dbd420f02cece7d8bd8e5ea244b22b6936b4529fbb38064845529da16189f18c",
+      "size": 171
+    },
+    "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/gcc-asan-ubsan-lsan-synchronized.log": {
+      "sha256": "0f1e66b46ab50343c8fade9503696c0d46601f5a118ea9739f1b19e50eb26beb",
+      "size": 389
+    },
+    "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/gcc-legacy.log": {
+      "sha256": "dbd420f02cece7d8bd8e5ea244b22b6936b4529fbb38064845529da16189f18c",
+      "size": 171
+    },
+    "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/gcc-synchronized.log": {
+      "sha256": "0f1e66b46ab50343c8fade9503696c0d46601f5a118ea9739f1b19e50eb26beb",
+      "size": 389
+    },
+    "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/results.json": {
+      "sha256": "3cf453a841945b5a64e2f608c1e435ac42e271e0a5458001c4f8b070776556a1",
+      "size": 4248
+    },
+    "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/source-manifest.json": {
+      "sha256": "ef1951bde03e5a31ec9245680d2454d3461630d5ae18aebea23186a6c2a8e65c",
+      "size": 2021
+    },
+    "Assurance/Components/Protocol/README.md": {
+      "sha256": "7f79c2dbc8587ac654bb6e00b99a82990dd7b3d7a64fbfd6db80cfcc046748de",
+      "size": 439
+    },
+    "Assurance/README.md": {
+      "sha256": "57b95748b02817d3d49beef05921d76b4a0be2e4a4f5e4393f61bb6a38b895bb",
+      "size": 3113
+    },
+    "Assurance/SHA256SUMS": {
+      "sha256": "40f6d60992601c47a084e91b97ec09663ff3ede78bef591e1e8cec057d7f6f9a",
+      "size": 2687
+    },
+    "Assurance/applicability.json": {
+      "sha256": "51bbca318810b250dd13d03f8d59ee1883ba847b8d9e82b26464a970041883d9",
+      "size": 598
+    },
+    "Assurance/claims.json": {
+      "sha256": "bb2db10898357ef61ed000a511deaea5e4b9a108184c261de22d7256944e60df",
+      "size": 821
+    },
+    "Assurance/dependency-map.json": {
+      "sha256": "57eb91806d67e9c3056d9908289aebd8d628facd9c974ea86379d0d8aec3c9a3",
+      "size": 344
+    },
+    "Assurance/index.json": {
+      "sha256": "c7696a594c9a30b102e80d367512416be1e6c72374eca1d0ebc9a37e1521ff8d",
+      "size": 1810
+    },
+    "Assurance/source-staging-manifest.json": {
+      "sha256": "449f85f36e7ca41077dc502f8ac72a9b977d41f0c70cd7d2b6822d035acdc524",
+      "size": 2203
+    },
+    "Documentation/REPOSITORY-AUDIT.md": {
+      "sha256": "8a0a1d4fdb81dbea755a5ce047e488d5f876d4033b512194689809ef7942ef9e",
+      "size": 1356
+    },
+    "README.md": {
+      "sha256": "1fdf13cf4977dffea9f162dba6e9199c8190a0dee2ca01ca3ca5e4d2e291a944",
+      "size": 4352
+    },
+    "Source/Listener/QSMD Listener.vcxproj": {
+      "sha256": "003aafb881c00c588ed86d852f37e13b7f571ce5e979617e2fba83a25a0aa857",
+      "size": 9310
+    },
+    "Source/Listener/QSMD Listener.vcxproj.filters": {
+      "sha256": "81f992c9cb476a14ccee1e2e88dd830220f6414ac58bdbf61759b0be4498fb2c",
+      "size": 1090
+    },
+    "Source/Listener/applnr.c": {
+      "sha256": "c93304ea4846a8047ee76864c59b4f932e4adba1d7b7d9b5ba720293b38646f1",
+      "size": 12522
+    },
+    "Source/QSMD/QSMD.vcxproj": {
+      "sha256": "16a4ad1fae28d101f3fe742d049e7909061e005c4be77254e3eaddbffe9932e6",
+      "size": 9701
+    },
+    "Source/QSMD/QSMD.vcxproj.filters": {
+      "sha256": "452443da2012132a664d2c61ea97a14ef9046996923a3d99934759a1206beec0",
+      "size": 2014
+    },
+    "Source/QSMD/client.c": {
+      "sha256": "1aa2f076644a8c049a110b2e51660acf9acc64061d66a9d2c8f3693eda127ef4",
+      "size": 102002
+    },
+    "Source/QSMD/client.h": {
+      "sha256": "df8a141942ade27959b8ebea456649a383830839cab57fa89419aa5a4cb90dc3",
+      "size": 18628
+    },
+    "Source/QSMD/doxymain.h": {
+      "sha256": "f562db9969d08f4fe5ac90ec99cea21d26a6788784be981ddb97dc0493dfd5bc",
+      "size": 7311
+    },
+    "Source/QSMD/kex.c": {
+      "sha256": "91fc0ce273459b542eeb84b0f0f42acc224e48f728337467a9f1dc726e64196b",
+      "size": 66956
+    },
+    "Source/QSMD/kex.h": {
+      "sha256": "ebe6fcec62d56030632718dbcb83b916213e1a13d4c43e672001d92ea4079da7",
+      "size": 9821
+    },
+    "Source/QSMD/logger.c": {
+      "sha256": "6f83fc6909a9d2e456311f072b7f00e2512120aca8cdf0bf186bd4c2cdaac56f",
+      "size": 8818
+    },
+    "Source/QSMD/logger.h": {
+      "sha256": "cb780bb06def124e6cb879f7e13641bf74a5e36106ded655b5f039462f6094a4",
+      "size": 8130
+    },
+    "Source/QSMD/qsmd.c": {
+      "sha256": "fd89b0ff9b1f1f5149d1b4d3739aae671974b08b81a27e6be6790a250f996275",
+      "size": 42091
+    },
+    "Source/QSMD/qsmd.h": {
+      "sha256": "6bc2ada31f5ba55856d5d6b78ae1bff1a766e678a92776a6c5051db96f9f6787",
+      "size": 40751
+    },
+    "Source/QSMD/qsmdcommon.h": {
+      "sha256": "23194d57ad0ce2621f4d7623f6437c616432ee4312fc501b4e258279250ea638",
+      "size": 4580
+    },
+    "Source/QSMD/ratchet_sync.h": {
+      "sha256": "ee67f8e845dee557d235e54ac9f98dc88afeeda6a496f05ccf80e6ee8e5e78cc",
+      "size": 17680
+    },
+    "Source/QSMD/transport.h": {
+      "sha256": "a2af5d16e0364b56042af9565544a0987a9188fcb26fa692b6e428499dd414d3",
+      "size": 5482
+    },
+    "Source/Sender/QSMD Sender.vcxproj": {
+      "sha256": "0ae510cc60b813e6824a167a4bd57038a429352387f38899da41038511d95f43",
+      "size": 8990
+    },
+    "Source/Sender/QSMD Sender.vcxproj.filters": {
+      "sha256": "de33873bda59ad219225d4cb9659cf40567680f839d48dcd95c7dbd2c90b0a8e",
+      "size": 1099
+    },
+    "Source/Sender/appsdr.c": {
+      "sha256": "da85679176df5be0ba3ce98cc3f16f8a61853f41fbbf792f375b46b4de8c7623",
+      "size": 12230
+    },
+    "Source/Sender/appsdr.h": {
+      "sha256": "b50a3758985bd8c4ba4961ad14f451d4d80d08e0d88d60767f7dc5598fb2a768",
+      "size": 3214
+    },
+    "Tests/README.md": {
+      "sha256": "0fc18a8930bd91a2898ea2eabdef74ab825e2392a30510b16f99cb167f8eb236",
+      "size": 1725
+    },
+    "Tests/build-qsc-linux.sh": {
+      "sha256": "cc275ed3b408f39e052a3d288bbf7ea1b74358cee93cba803f333920bc72b9cf",
+      "size": 890
+    },
+    "Tests/qsc-source-list.txt": {
+      "sha256": "b45344d20cb6f4b508c257e9fcf048ef1cbe03f5c1ec143a82cab996470f3708",
+      "size": 2291
+    },
+    "Tests/run-native.py": {
+      "sha256": "1082566cceb5142cd77b04f7fd63a95e8f76e6a0a3c84ab4cbf0eb1ea6928e62",
+      "size": 9015
+    }
+  },
+  "QSC_dependency_archive": "QSC(8).zip",
+  "local_tests_only": true,
+  "repository_updated_remotely": false,
+  "commercial_licensing_approved": false
+}

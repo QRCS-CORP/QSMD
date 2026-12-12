@@ -1,0 +1,4 @@
+QSMD baseline qualification: qsmd2_mldsa87_mlkem1024_rcs512
+[PASS] QSMD native in-memory key exchange
+[PASS] QSMD certificate encoding and decoding
+Summary: 2/2 passed

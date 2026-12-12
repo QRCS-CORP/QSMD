@@ -1,0 +1,102 @@
+{
+  "schema": "qrcs-qsmp-native-qualification-v0.2",
+  "generation_utc": "2026-12-12T02:05:55+00:00",
+  "product": "QSMD",
+  "staged_source_digest": "67bcb591f5d9da0cd1e1218f5a19c43f7df06ba07bdad6616a0e0220fd690a31",
+  "qsc_archive_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
+  "qsc_library_sha256": "0687c5f4e850c5610c1ae1cbb1d119c47d8d290e8386a6261e2021ec414021e1",
+  "counting_unit": "named functional test group per compiled run; distinct compiler/sanitizer executions are separate",
+  "aggregates_by_compiler": {
+    "gcc": 6,
+    "gcc-asan-ubsan-lsan": 6,
+    "clang": 6
+  },
+  "executions": [
+    {
+      "execution_id": "QSMP-20261211-QSMD-gcc-legacy",
+      "test_id": "QSMP-QSMD-legacy",
+      "compiler": "gcc",
+      "method": "executed local C protocol harness",
+      "groups_passed": 2,
+      "groups_failed": 0,
+      "summary": "pass",
+      "runner_exit_verified": true,
+      "source_tree_digest": "67bcb591f5d9da0cd1e1218f5a19c43f7df06ba07bdad6616a0e0220fd690a31",
+      "log": "Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/gcc-legacy.log",
+      "instrumented_scope": "none"
+    },
+    {
+      "execution_id": "QSMP-20261211-QSMD-gcc-synchronized",
+      "test_id": "QSMP-QSMD-synchronized",
+      "compiler": "gcc",
+      "method": "executed local C protocol harness",
+      "groups_passed": 4,
+      "groups_failed": 0,
+      "summary": "pass",
+      "runner_exit_verified": true,
+      "source_tree_digest": "67bcb591f5d9da0cd1e1218f5a19c43f7df06ba07bdad6616a0e0220fd690a31",
+      "log": "Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/gcc-synchronized.log",
+      "instrumented_scope": "none"
+    },
+    {
+      "execution_id": "QSMP-20261211-QSMD-gcc-asan-ubsan-lsan-legacy",
+      "test_id": "QSMP-QSMD-legacy",
+      "compiler": "gcc-asan-ubsan-lsan",
+      "method": "executed local C protocol harness",
+      "groups_passed": 2,
+      "groups_failed": 0,
+      "summary": "pass",
+      "runner_exit_verified": true,
+      "source_tree_digest": "67bcb591f5d9da0cd1e1218f5a19c43f7df06ba07bdad6616a0e0220fd690a31",
+      "log": "Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/gcc-asan-ubsan-lsan-legacy.log",
+      "instrumented_scope": "protocol and tests only (QSC static library not instrumented)"
+    },
+    {
+      "execution_id": "QSMP-20261211-QSMD-gcc-asan-ubsan-lsan-synchronized",
+      "test_id": "QSMP-QSMD-synchronized",
+      "compiler": "gcc-asan-ubsan-lsan",
+      "method": "executed local C protocol harness",
+      "groups_passed": 4,
+      "groups_failed": 0,
+      "summary": "pass",
+      "runner_exit_verified": true,
+      "source_tree_digest": "67bcb591f5d9da0cd1e1218f5a19c43f7df06ba07bdad6616a0e0220fd690a31",
+      "log": "Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/gcc-asan-ubsan-lsan-synchronized.log",
+      "instrumented_scope": "protocol and tests only (QSC static library not instrumented)"
+    },
+    {
+      "execution_id": "QSMP-20261211-QSMD-clang-legacy",
+      "test_id": "QSMP-QSMD-legacy",
+      "compiler": "clang",
+      "method": "executed local C protocol harness",
+      "groups_passed": 2,
+      "groups_failed": 0,
+      "summary": "pass",
+      "runner_exit_verified": true,
+      "source_tree_digest": "67bcb591f5d9da0cd1e1218f5a19c43f7df06ba07bdad6616a0e0220fd690a31",
+      "log": "Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/clang-legacy.log",
+      "instrumented_scope": "none"
+    },
+    {
+      "execution_id": "QSMP-20261211-QSMD-clang-synchronized",
+      "test_id": "QSMP-QSMD-synchronized",
+      "compiler": "clang",
+      "method": "executed local C protocol harness",
+      "groups_passed": 4,
+      "groups_failed": 0,
+      "summary": "pass",
+      "runner_exit_verified": true,
+      "source_tree_digest": "67bcb591f5d9da0cd1e1218f5a19c43f7df06ba07bdad6616a0e0220fd690a31",
+      "log": "Components/Protocol/QSMP-Current-Linux-QSC8/Results/Logs/clang-synchronized.log",
+      "instrumented_scope": "none"
+    }
+  ],
+  "open_release_gates": [
+    "Windows/MSVC",
+    "native ARM/macOS",
+    "all QSC objects sanitizer-instrumented",
+    "formal revised ratchet wire proof",
+    "reproducible GitHub commit and Actions run",
+    "complete ABI and wrappers"
+  ]
+}

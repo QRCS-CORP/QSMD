@@ -46,6 +46,7 @@
 #include "folderutils.h"
 #include "memutils.h"
 #include "stringutils.h"
+#include "transport.h"
 
 static void sender_print_prompt(void)
 {
@@ -272,9 +273,11 @@ static bool sender_ipv4_dialogue(qsc_ipinfo_ipv4_address* address, qsmd_server_s
 					if (spub != NULL)
 					{
 						qsc_memutils_clear(spub, elen);
-						qsmd_public_key_encode(spub, elen, &pubk);
-						/* store the encoded public key */
-						res = qsc_fileutils_copy_stream_to_file(fpath, spub, elen);
+						res = (qsmd_public_key_encode(spub, elen, &pubk) != 0U);
+						if (res == true)
+						{
+							res = qsc_fileutils_copy_stream_to_file(fpath, spub, elen);
+						}
 						qsc_memutils_alloc_free(spub);
 
 						if (res == true)
@@ -350,6 +353,7 @@ static void sender_send_loop(qsmd_connection_state* cns)
 	{
 		if (qsc_consoleutils_line_contains(sin, "qsmd quit"))
 		{
+			qsmd_transport_notify(cns, qsmd_error_none);
 			break;
 		}
 #if defined(QSMD_ASYMMETRIC_RATCHET)
@@ -368,11 +372,22 @@ static void sender_send_loop(qsmd_connection_state* cns)
 		{
 			if (mlen > 0U)
 			{
-				/* convert the packet to bytes */
-				qsmd_packet_encrypt(cns, &pkt, (const uint8_t*)sin, mlen);
+				/* A pending or failed session must not transmit a stale packet. */
+				if (qsmd_packet_encrypt(cns, &pkt, (const uint8_t*)sin, mlen) == qsmd_error_none)
+				{
+					mlen = qsmd_packet_to_stream(&pkt, msgstr);
+					slen = qsc_socket_send_all(&cns->target, msgstr, mlen, qsc_socket_send_flag_none);
+					if (slen != mlen)
+					{
+						qsc_memutils_clear((uint8_t*)sin, sizeof(sin));
+						break;
+					}
+				}
+				else
+				{
+					sender_print_error(qsmd_error_channel_down);
+				}
 				qsc_memutils_clear((uint8_t*)sin, sizeof(sin));
-				mlen = qsmd_packet_to_stream(&pkt, msgstr);
-				qsc_socket_send(&cns->target, msgstr, mlen, qsc_socket_send_flag_none);
 			}
 		}
 
@@ -385,7 +400,7 @@ static void sender_send_loop(qsmd_connection_state* cns)
 		}
 	}
 
-	qsmd_connection_close(cns, qsmd_error_none, true);
+	/* Session owner shuts down, joins and closes when this callback returns. */
 }
 
 int main(void)

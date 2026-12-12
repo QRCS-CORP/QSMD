@@ -50,6 +50,7 @@
  */
 
 #ifndef QSMD_MASTER_COMMON_H
+/*! \brief QSMD qsmdcommon header inclusion guard. */
 #define QSMD_MASTER_COMMON_H
 
 #include "qsccommon.h"

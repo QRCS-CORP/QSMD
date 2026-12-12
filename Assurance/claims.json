@@ -1,0 +1,18 @@
+{
+  "schema": "qrcs-assurance-claims-staging",
+  "claims": [
+    {
+      "id": "QSMP-04D-Public-Baseline",
+      "claim": "Historical targeted tests executed under recorded Linux configuration",
+      "result": "executed_linux_scope",
+      "scope": "public legacy baseline; not full protocol regression or 04C reenactment",
+      "evidence": [
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Harness/qsmd-baseline.c",
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsmd-public-baseline-build.log",
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsmd-public-baseline-run.log",
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/test-records.json"
+      ],
+      "acceptance": "review pending current-commit applicability"
+    }
+  ]
+}

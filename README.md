@@ -1,4 +1,4 @@
-# QSMP: Quantum Secure Messaging Protocol DUPLEX
+# QSMP: Quantum Secure Messaging Protocol DUPLEX (QSMD)
 
 ## Introduction
 
@@ -8,11 +8,11 @@
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20|%20macOS%20|%20Windows-blue)](#)
 [![Security Policy](https://img.shields.io/badge/security-policy-blue)](https://github.com/QRCS-CORP/QSMD/security/policy)
 [![License: QRCS License](https://img.shields.io/badge/License-QRCS%20License-blue.svg)](https://github.com/QRCS-CORP/QSMD/blob/main/License.txt)
-[![Language](https://img.shields.io/static/v1?label=Language&message=C%2023&color=blue)](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf)
+[![Language](https://img.shields.io/static/v1?label=Language&message=C11&color=blue)](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf)
 [![docs](https://img.shields.io/badge/docs-online-brightgreen)](https://qrcs-corp.github.io/QSMD/)
 [![GitHub release](https://img.shields.io/github/v/release/QRCS-CORP/QSMD)](https://github.com/QRCS-CORP/QSMD/releases/tag/2025-06-04)
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/QRCS-CORP/QSMD.svg)](https://github.com/QRCS-CORP/QSMD/commits/main)
-[![Security Standard](https://img.shields.io/static/v1?label=Security%20Standard&message=MISRA&color=blue)](https://misra.org.uk/)
+[![Security Standard](https://img.shields.io/static/v1?label=Security%20Standard&message=QRCS--style&color=blue)](https://misra.org.uk/)
 [![Target Industry](https://img.shields.io/static/v1?label=Target%20Industry&message=Communications&color=brightgreen)](#)
 
 > [!IMPORTANT]
@@ -24,10 +24,10 @@
 >
 > **[Explore QSMP Secure Gateway and request a 14-day evaluation](https://qrcscorp.ca/technology/qsmp.html).**
 
-**QSMP DUPLEX** is a post-quantum secure messaging protocol providing mutual authentication and encrypted tunnel establishment between two peers. Both parties hold long-term asymmetric signing key pairs, and each verifies the other's identity before any secret material is exchanged. Engineered from the ground up to address the cryptographic challenges posed by quantum computing, QSMD avoids the design compromises and legacy constraints of protocols such as TLS, SSH, and PGP. There is no algorithm negotiation, no versioning attack surface, and no backward compatibility with classical-only primitives.
+**QSMP DUPLEX** is a post-quantum secure messaging protocol providing mutual authentication and encrypted tunnel establishment between two peers. Both parties hold long-term asymmetric signing key pairs, and each verifies the other's identity before any secret material is exchanged. Engineered from the ground up to address the cryptographic challenges posed by quantum computing, QSMD avoids the design compromises and legacy constraints of protocols such as TLS, SSH, and PGP. There is no runtime cipher-suite negotiation or classical-only fallback. The revised synchronization mode uses distinct authenticated wire-profile identifiers and rejects incompatible peers.
 
-> This repository contains the **DUPLEX** variant of QSMP: a mutual authentication model designed for peer-to-peer and high-security client-server deployments targeting 512-bit security.  
-> The **SIMPLEX** (one-way trust, optimised throughput) variant is maintained in a [separate repository](https://github.com/QRCS-CORP/QSMP).
+> This repository contains the **DUPLEX** variant of QSMP: a mutual authentication model designed for peer-to-peer and high-security client-server deployments with SHA3-512 processing and 512-bit session-key material; asymmetric security strength depends on the configured KEM and signature parameter sets.  
+> The **SIMPLEX** (one-way trust, optimised throughput) variant is maintained in a [separate repository](https://github.com/QRCS-CORP/QSMS).
 
 ---
 
@@ -36,31 +36,31 @@
 | Resource | Description |
 |---|---|
 | [Help Documentation](https://qrcs-corp.github.io/QSMD/) | Full API and usage reference |
-| [Summary Document](https://qrcs-corp.github.io/QSMD/pdf/qsmd_summary.pdf) | Protocol overview and design rationale |
-| [Protocol Specification](https://qrcs-corp.github.io/QSMD/pdf/qsmd_specification.pdf) | Complete formal protocol definition |
-| [Formal Analysis](https://qrcs-corp.github.io/QSMD/pdf/qsmd_formal.pdf) | Security proofs and formal verification |
+| [Summary Document](docs/pdf/qsmp_summary.pdf) | Published overview and design rationale |
+| [Protocol Specification](docs/pdf/qsmp_specification.pdf) | Published specification; revised synchronization details need reconciliation |
+| [Formal Analysis](docs/pdf/qsmp_formal.pdf) | Existing formal analysis, not proof of every revised wire profile |
 
 ---
 
 ## Overview
 
-QSMP DUPLEX establishes a 512-bit secure, bidirectional, authenticated encryption tunnel between a client and server using a **mutual trust model**: both parties hold long-term signing key pairs, and each verifies the other's public verification key — distributed out-of-band prior to connection — before any secret is encapsulated. Two independent shared secrets are derived from two separate KEM exchanges, and session keys are derived from both secrets combined with a rolling transcript hash. The complete handshake completes in **five passes** with no session tickets, no certificate chains, and no runtime cipher negotiation. 
+QSMP DUPLEX establishes a bidirectional authenticated encryption tunnel with 512-bit session-key material between a client and server using a **mutual trust model**: both parties hold long-term signing key pairs, and each verifies the other's public verification key — distributed out-of-band prior to connection — before any secret is encapsulated. Two independent shared secrets are derived from two separate KEM exchanges, and session keys are derived from both secrets combined with a rolling transcript hash. The complete handshake completes in **five passes** with no session tickets, no certificate chains, and no runtime cipher negotiation. 
 
-The protocol is complete and self-contained. All cryptographic parameters are fixed at compile time for a given configuration, eliminating downgrade attacks and cipher-suite confusion by construction. 
+The native proof-of-concept protocol core is self-contained; the separately licensed commercial SDK has additional integration and release-qualification requirements. All cryptographic parameters are fixed at compile time for a given configuration, eliminating downgrade attacks and cipher-suite confusion by construction. 
 
 ### Key Properties
 
-- **Post-quantum security** — all asymmetric operations use NIST-standardised post-quantum algorithms
+- **Post-quantum algorithms** — standardized ML-KEM, ML-DSA and SLH-DSA parameter sets are supported; Classic McEliece is an additional non-FIPS KEM family
 - **Mutual authentication** — both client and server hold long-term signing key pairs; each verifies the other's identity before any encapsulation occurs
 - **Dual-secret key derivation** — session keys are derived from two independent KEM-encapsulated secrets combined with the transcript hash, providing defence in depth against single-primitive compromise
-- **512-bit security** — SHA3-512 transcript hashing, 64-byte session keys, and 64-byte MAC tags throughout
+- **512-bit key material** — SHA3-512 transcript hashing and 64-byte session keys; this does not assert 512-bit NIST post-quantum security
 - **Transcript binding** — session keys are derived from a rolling SHA3-512 hash of every exchanged message, cryptographically committing them to the complete handshake history
 - **Explicit key confirmation** — both parties independently encrypt the transcript hash and exchange it as the final handshake step; the session is not established unless both transcripts match exactly
 - **Forward secrecy** — symmetric ratchet via cSHAKE-512 refreshes session keys on demand without a new asymmetric exchange
-- **Optional asymmetric ratchet** — when `QSMD_ASYMMETRIC_RATCHET` is defined, full asymmetric rekeying is available, generating fresh encapsulation keys and deriving new session keys without terminating the connection
+- **Asymmetric ratchet** — fresh post-quantum encapsulation material refreshes traffic secrets. The opt-in synchronized owner also coordinates peer-origin requests and confirms each new epoch; the legacy direct API remains a separate compatibility mode.
 - **Anti-replay protection** — per-packet sequence counters and UTC timestamp validation on every received message
-- **Minimal attack surface** — no algorithm negotiation, no fallback cipher paths, no protocol versioning surface
-- **MISRA-C aligned** — structured for deployment in safety-critical and high-assurance environments
+- **Explicit wire revision** — no runtime algorithm negotiation or fallback; revised wire profiles use authenticated compatibility checks
+- **QRCS engineering standard** — MISRA-adjacent practices without a claim of certified MISRA compliance
 
 ---
 
@@ -106,7 +106,10 @@ Both parties sign their ephemeral public encapsulation keys during the handshake
 | McEliece-S3 | SPHINCS+-S3 (f/s) | |
 | McEliece-S5 | SPHINCS+-S5 (f/s) | Recommended maximum-security configuration |
 | McEliece-S6 | SPHINCS+-S5 (f/s) | |
-| McEliece-S7 | SPHINCS+-S6 (f/s) | True 512-bit security with SPHINCS+ 512-bit option enabled in QSC |
+| McEliece-S7 | SPHINCS+-S6 (f/s) | Extended, nonstandard parameter pairing; inspect its precise security basis and implementation separately |
+
+
+> **Configuration note:** The combinations above describe historical source configurations and extensions. Verify compiled selection and dependent QSC parameter availability before treating a row as tested or supported in a particular build. Nonstandard extensions are not NIST FIPS 203/205 parameter sets.
 
 ### Symmetric AEAD Cipher
 
@@ -196,7 +199,7 @@ Symmetric Ratchet (always available):
   new_keys = cSHAKE-512(ratchet_token, current_ratchet_key, cfg)
   Both TX and RX cipher instances are reinitialized atomically.
 
-Asymmetric Ratchet (when QSMD_ASYMMETRIC_RATCHET is defined):
+Asymmetric Ratchet (legacy compilation when QSMD_ASYMMETRIC_RATCHET is defined):
   Initiator generates fresh KEM keypair, signs and sends the public key.
   Responder encapsulates a new secret, signs and sends the ciphertext.
   Initiator decapsulates the secret.
@@ -219,14 +222,14 @@ Asymmetric Ratchet (when QSMD_ASYMMETRIC_RATCHET is defined):
 
 ### Windows (MSVC)
 
-The Visual Studio solution contains three projects: **QSMD** (library), **Server**, and **Client**. The QSMD library is expected in a folder parallel to the Server and Client project folders.
+The Visual Studio solution contains three projects: **QSMD** (library), **Listener**, and **Sender**. The QSMD library is expected in a folder parallel to the Server and Client project folders.
 
 > **Critical:** The `Enable Enhanced Instruction Set` property must be set to the **same value** across the QSC library, the QSMD library, and all application projects in both Debug and Release configurations. Mismatched intrinsics settings produce ABI-incompatible struct layouts and are a source of undefined behaviour.
 
 **Build order:**
 1. Build the **QSC** library
 2. Build the **QSMD** library
-3. Build **Server** and **Client**
+3. Build **Listener** and **Sender**
 
 **Include path configuration:**  
 If the library files are not at their default locations, update the include paths in each project under:  
@@ -318,6 +321,32 @@ The default Eclipse projects are configured with no enhanced instruction extensi
 
 ---
 
+## Native regression tests and engineering Assurance
+
+**QSMD is the public research and proof-of-concept protocol implementation**, separate from the [QSMDE commercial SDK](https://github.com/QRCS-CORP/QSMDE). Private FrodoKEM-SHAKE and HQC profile extensions are **not included** in the public distribution.
+
+The opt-in `QSMD_RATCHET_SYNC_INTEGRATION` configuration provides a native synchronized connection owner for authenticated ratchet transitions. It preserves the established authentication and KDF constructions while coordinating the old-key drain boundary and confirming possession of the new traffic keys. Duplex supports both symmetric and asymmetric synchronized rekeys, including authenticated control fragmentation for supported oversized McEliece key records. Revised wire identifiers and compatibility must be configured consistently on both peers; original console demonstrations continue to use their documented legacy entry points.
+
+| Component | Location | Purpose |
+|---|---|---|
+| Protocol source | [Source/QSMD/](Source/QSMD/) | Native implementation and compile-time selection |
+| Native regression tests | [Tests/README.md](Tests/README.md) | Named tests, execution runner and reproductions |
+| Assurance catalogue | [Assurance/README.md](Assurance/README.md) | Source/dependency revisions, raw logs, checksums, results and open claims |
+| Command-line demonstrations | [Sender](Source/Sender/) and [Listener](Source/Listener/) | Standalone protocol examples, not an SDK ABI contract |
+
+The Linux source-matched qualification runner is available after applying the matching Tests and Assurance repository overlays and supplying a compatible QSC source checkout:
+
+```bash
+bash Tests/build-qsc-linux.sh <QSC_SOURCE_DIR> build/qsc gcc
+python3 Tests/run-native.py --repo . --qsc-include <QSC_SOURCE_DIR> \
+  --qsc-library build/qsc/libqsc8.a --out build/native-assurance \
+  --profiles representative
+```
+
+For the staged source and uploaded QSC(8) dependency, Linux x86-64 scalar evidence records **6/6 functional groups** and **6/6 protocol/test sanitizer groups**. The linked QSC dependency was not fully sanitizer-instrumented. These are executed native engineering tests, not Windows/MSVC or production-release acceptance, and not a proof of security for the revised wire protocol. The [Assurance catalogue](Assurance/README.md) records the actual tool, source identity, test method and remaining scope. Published protocol PDFs and generated Doxygen require revision correspondence review for later synchronized-wire changes.
+
+---
+
 ## Cryptographic Dependencies
 
 QSMP DUPLEX depends on the [QSC Cryptographic Library](https://github.com/QRCS-CORP/QSC) for all underlying cryptographic operations, including post-quantum primitives, symmetric ciphers, hash functions, and random number generation.
@@ -328,7 +357,7 @@ QSMP DUPLEX depends on the [QSC Cryptographic Library](https://github.com/QRCS-C
 
 | Repository | Description |
 |---|---|
-| [QSMP SIMPLEX](https://github.com/QRCS-CORP/QSMP) | One-way trust variant optimised for high-performance client-server deployments |
+| [QSMP SIMPLEX](https://github.com/QRCS-CORP/QSMS) | One-way trust variant optimised for high-performance client-server deployments |
 | [QSC Library](https://github.com/QRCS-CORP/QSC) | Underlying cryptographic primitive library |
 | [QSTP](https://github.com/QRCS-CORP/QSTP) | Root-anchored tunneling protocol with certificate-based server identity |
 

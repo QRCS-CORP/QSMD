@@ -50,6 +50,7 @@
  */
 
 #ifndef QSMD_H
+/*! \brief QSMD public header inclusion guard. */
 #define QSMD_H
 
 #include "qsmdcommon.h"
@@ -57,70 +58,34 @@
 #include "rcs.h"
 #include "sha3.h"
 
-/**
-* \file qsmp.h
-* \brief QSMD support header
-* Common defined parameters and functions of the qsmp client and server implementations.
-* 
-* Note:
-* These definitions determine the asymmetric protocol set used by QSMD.
-* The individual parameter sets for each cipher and signature scheme,
-* can be configured in the QSC libraries common.h file.
-* For maximum security, I recommend the McElice/SPHINCS+ set.
-* For a balance of performance and security, the Dilithium/Kyber,
-* or Dilithium/McEliece sets are recommended.
-* 
-* Parameter Sets:
-* Kyber-S1, Dilithium-S1
-* Kyber-S3, Dilithium-S3
-* Kyber-S5, Dilithium-S5
-* Kyber-S6, Dilithium-S5
-* McEliece-S1, Dilithium-S1
-* McEliece-S3, Dilithium-S3
-* McEliece-S5, Dilithium-S5
-* McEliece-S6, Dilithium-S5
-* McEliece-S7, Dilithium-S5
-* McEliece-S1, Sphincs-S1(f,s)
-* McEliece-S3, Sphincs-S3(f,s)
-* McEliece-S5, Sphincs-S5(f,s)
-* McEliece-S6, Sphincs-S5(f,s)
-* McEliece-S7, Sphincs-S6(f,s)
-* 
-* Recommended:
-* Kyber-S5, Dilithium-S5
-* Kyber-S6, Dilithium-S5
-* McEliece-S5, Dilithium-S5
-* McEliece-S5, Sphincs-S5(f,s)
-* 
-* The parameter sets used by QSMD are selected in the QSC library in the 
-* libraries common.h file. Settings are at library defaults, however, a true 512-bit
-* security system can be acheived by selecting the McEliece/SPHINCS+ parameter in QSMD
-* and setting SPHINCS+ to one of the 512-bit options in the QSC library.
+/*! \file qsmd.h
+* \brief QSMD protocol configuration, records and public operations.
+* \details Define at most one QSMD_CONFIG_* selector for every translation unit.
+* If none is defined, the historical Dilithium/Kyber selector is used.
+* Compile QSC and the protocol with matching asymmetric parameter selections and ISA.
+* The compatibility interfaces retain historical algorithm names; transmitted identifiers
+* are not interchangeable with other protocol versions or cryptographic parameter sets.
+* The current QSC rejects the former McEliece 348864 selection. Experimental and alternate
+* profiles require independent qualification. Large McEliece keys require stack and frame
+* capacity qualification before deployment.
 */
 
-/*!
-* \def QSMD_CONFIG_DILITHIUM_KYBER
-* \brief Sets the asymmetric cryptographic primitive-set to Dilithium/Kyber.
+/*! \def QSMD_CONFIG_DILITHIUM_KYBER
+* \brief Select the QSC Dilithium/ML-DSA and Kyber/ML-KEM compatibility interfaces (default).
 */
-#define QSMD_CONFIG_DILITHIUM_KYBER
+/*! \def QSMD_CONFIG_DILITHIUM_MCELIECE
+* \brief Select the QSC Dilithium/ML-DSA and Classic McEliece interfaces.
+*/
+/*! \def QSMD_CONFIG_SPHINCS_MCELIECE
+* \brief Select the QSC SPHINCS+/SLH-DSA and Classic McEliece compatibility interfaces.
+*/
+#if (defined(QSMD_CONFIG_DILITHIUM_KYBER) + defined(QSMD_CONFIG_DILITHIUM_MCELIECE) + defined(QSMD_CONFIG_SPHINCS_MCELIECE)) > 1
+#	error "Select exactly one QSMD cryptographic profile."
+#endif
 
-///*!
-//* \def QSMD_CONFIG_DILITHIUM_MCELIECE
-//* \brief Sets the asymmetric cryptographic primitive-set to Dilithium/McEliece.
-//*/
-//#define QSMD_CONFIG_DILITHIUM_MCELIECE
-
-///*!
-//* \def QSMD_CONFIG_SPHINCS_MCELIECE
-//* \brief Sets the asymmetric cryptographic primitive-set to Sphincs+/McEliece.
-//*/
-//#define QSMD_CONFIG_SPHINCS_MCELIECE
-
-/** \cond DOXYGEN_NO_DOCUMENT */
-#if (!defined(QSMD_CONFIG_DILITHIUM_KYBER) && !defined(QSMD_CONFIG_DILITHIUM_MCELIECE) && !defined(QSMD_CONFIG_SPHINCS_MCELIECE))
+#if !defined(QSMD_CONFIG_DILITHIUM_KYBER) && !defined(QSMD_CONFIG_DILITHIUM_MCELIECE) && !defined(QSMD_CONFIG_SPHINCS_MCELIECE)
 #	define QSMD_CONFIG_DILITHIUM_KYBER
 #endif
-/** \endcond DOXYGEN_NO_DOCUMENT */
 
 #include "qsmdcommon.h"
 #include "socketbase.h"
@@ -138,15 +103,35 @@
 #	error Invalid parameter set!
 #endif
 
+/* The compatibility interfaces must have exactly one selected parameter set. */
+#if defined(QSMD_CONFIG_DILITHIUM_KYBER) || defined(QSMD_CONFIG_DILITHIUM_MCELIECE)
+#	if (defined(QSC_DILITHIUM_S1P44) + defined(QSC_DILITHIUM_S3P65) + defined(QSC_DILITHIUM_S5P87)) != 1
+#		error "Select exactly one QSC Dilithium compatibility parameter set."
+#	endif
+#endif
+
+#if defined(QSMD_CONFIG_DILITHIUM_KYBER)
+#	if (defined(QSC_KYBER_S1K2P512) + defined(QSC_KYBER_S3K3P768) + defined(QSC_KYBER_S5K4P1024) + defined(QSC_KYBER_S6K5P1280)) != 1
+#		error "Select exactly one QSC Kyber compatibility parameter set."
+#	endif
+#endif
+
+#if defined(QSMD_CONFIG_SPHINCS_MCELIECE)
+#	if (defined(QSC_SPHINCSPLUS_S1S128SHAKERS) + defined(QSC_SPHINCSPLUS_S3S192SHAKERS) + defined(QSC_SPHINCSPLUS_S5S256SHAKERS) + defined(QSC_SPHINCSPLUS_S6S512SHAKERS)) != 1
+#		error "Select exactly one QSC SPHINCS+ compatibility parameter set."
+#	endif
+#endif
+
 /*!
 * \def QSMD_ASYMMETRIC_RATCHET
-* \brief Enable the asymmetric ratchet option
+* \brief Compile the asymmetric ratchet API and state fields.
+* \note McEliece request frames exceed the existing message limit; requests return false.
 */
 #define QSMD_ASYMMETRIC_RATCHET
 
 /*!
 * \def QSMD_CONFIG_SIZE
-* \brief The size of the protocol configuration string
+* \brief Fixed byte width of the historical protocol configuration identifier
 */
 #define QSMD_CONFIG_SIZE 34U
 
@@ -345,6 +330,7 @@
 #define QSMD_MESSAGE_MAX 0x10000UL
 
 /** \cond DOXYGEN_NO_DOCUMENT */
+/*! \brief Historical wire profile identifier; RCS-256 spelling is retained for compatibility even though Duplex uses RCS-512. */
 extern const char QSMD_CONFIG_STRING[QSMD_CONFIG_SIZE];
 /** \endcond DOXYGEN_NO_DOCUMENT */
 
@@ -694,7 +680,7 @@ QSMD_EXPORT_API typedef enum qsmd_configuration
 	qsmd_configuration_none = 0x00U,				/*!< No configuration was specified */
 	qsmd_configuration_sphincs_mceliece = 0x01U,	/*!< The Sphincs+ and McEliece configuration */
 	qsmd_configuration_dilithium_kyber = 0x02U,		/*!< The Dilithium and Kyber configuration */
-	qsmd_configuration_dilithium_mceliece = 0x03U,	/*!< The Dilithium and Kyber configuration */
+	qsmd_configuration_dilithium_mceliece = 0x03U,	/*!< The Dilithium and McEliece configuration */
 	qsmd_configuration_dilithium_ntru = 0x04U,		/*!< The Dilithium and NTRU configuration */
 	qsmd_configuration_falcon_kyber = 0x05U,		/*!< The Falcon and Kyber configuration */
 	qsmd_configuration_falcon_mceliece = 0x06U,		/*!< The Falcon and McEliece configuration */
@@ -801,10 +787,10 @@ QSMD_EXPORT_API typedef enum qsmd_flags
 QSMD_EXPORT_API typedef struct qsmd_network_packet
 {
 	uint8_t flag;									/*!< The packet flag */
-	uint32_t msglen;								/*!< The packets message length */
+	uint32_t msglen;								/*!< The packet payload length in bytes */
 	uint64_t sequence;								/*!< The packet sequence number */
 	uint64_t utctime;								/*!< The UTC time the packet was created in seconds */
-	uint8_t* pmessage;								/*!< A pointer to the packets message buffer */
+	uint8_t* pmessage;								/*!< Borrowed caller-managed payload buffer; capacity is external to this structure. */
 } qsmd_network_packet;
 
 /*!
@@ -847,8 +833,8 @@ QSMD_EXPORT_API typedef struct qsmd_connection_state
 	qsmd_flags exflag;								/*!< The KEX position flag */
 	bool receiver;									/*!< The instance was initialized in listener mode */
 #if defined(QSMD_ASYMMETRIC_RATCHET)
-	uint8_t deckey[QSMD_ASYMMETRIC_DECAPSULATION_KEY_SIZE]; /*!< The decasulation key storage */
-	uint8_t enckey[QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE]; /*!< The encasulation key storage */
+	uint8_t deckey[QSMD_ASYMMETRIC_DECAPSULATION_KEY_SIZE]; /*!< The temporary decapsulation key storage */
+	uint8_t enckey[QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE]; /*!< The temporary encapsulation key storage */
 	uint8_t sigkey[QSMD_ASYMMETRIC_SIGNING_KEY_SIZE]; /*!< The local signing key */
 	uint8_t verkey[QSMD_ASYMMETRIC_VERIFY_KEY_SIZE];  /*!< The remote signature verification key */
 	qsc_mutex txlock;								/*!< The transmit channel lock */
@@ -862,6 +848,7 @@ QSMD_EXPORT_API typedef struct qsmd_connection_state
 * \param cns: A pointer to the connection state structure
 * \param err: The error message
 * \param notify: Notify the remote host connection is closing
+* \warning Owner-only operation: no concurrent socket, cipher or callback use is permitted.
 */
 QSMD_EXPORT_API void qsmd_connection_close(qsmd_connection_state* cns, qsmd_errors err, bool notify);
 
@@ -921,7 +908,8 @@ QSMD_EXPORT_API qsmd_errors qsmd_header_validate(qsmd_connection_state* cns, con
 *
 * \param pubkey: The public key, distributed to clients
 * \param prikey: The private key, a secret key known only by the server
-* \param keyid: [const] The key identity string
+* \param keyid: [const] Readable QSMD_KEYID_SIZE-byte key identity.
+* \warning On cryptographic generation failure, both output records are cleared. A zero expiration indicates failure.
 */
 QSMD_EXPORT_API void qsmd_generate_keypair(qsmd_client_verification_key* pubkey, qsmd_server_signature_key* prikey, const uint8_t* keyid);
 
@@ -968,7 +956,8 @@ QSMD_EXPORT_API void qsmd_log_write(qsmd_messages emsg, const char* msg);
 /*!
 * \brief Clear a packet's state
 *
-* \param packet: A pointer to the packet structure
+* \param packet: Caller-owned packet; pmessage must cover msglen writable bytes.
+* \note Erases payload and resets header without freeing the payload.
 */
 QSMD_EXPORT_API void qsmd_packet_clear(qsmd_network_packet* packet);
 
@@ -981,6 +970,7 @@ QSMD_EXPORT_API void qsmd_packet_clear(qsmd_network_packet* packet);
 * \param packetin: [const] A pointer to the input packet structure
 *
 * \return: Returns the function error state
+* \warning The caller must provide accessible packet payload bytes and sufficient plaintext capacity; this legacy API cannot verify actual extents.
 */
 QSMD_EXPORT_API qsmd_errors qsmd_packet_decrypt(qsmd_connection_state* cns, uint8_t* message, size_t* msglen, const qsmd_network_packet* packetin);
 
@@ -993,6 +983,7 @@ QSMD_EXPORT_API qsmd_errors qsmd_packet_decrypt(qsmd_connection_state* cns, uint
 * \param msglen: The length of the message array
 *
 * \return: Returns the function error state
+* \warning The caller must provide payload capacity for msglen plus the authentication tag. A transform failure invalidates the session.
 */
 QSMD_EXPORT_API qsmd_errors qsmd_packet_encrypt(qsmd_connection_state* cns, qsmd_network_packet* packetout, const uint8_t* message, size_t msglen);
 
@@ -1007,8 +998,8 @@ QSMD_EXPORT_API void qsmd_packet_error_message(qsmd_network_packet* packet, qsmd
 /*!
 * \brief Deserialize a byte array to a packet header
 *
-* \param packet: [const] The header byte array to deserialize
-* \param header: A pointer to the packet structure
+* \param header: [const] Readable QSMD_HEADER_SIZE-byte header.
+* \param packet: Caller-owned destination packet; payload pointer is retained.
 */
 QSMD_EXPORT_API void qsmd_packet_header_deserialize(const uint8_t* header, qsmd_network_packet* packet);
 
@@ -1016,7 +1007,7 @@ QSMD_EXPORT_API void qsmd_packet_header_deserialize(const uint8_t* header, qsmd_
 * \brief Serialize a packet header to a byte array
 *
 * \param packet: [const] A pointer to the packet structure to serialize
-* \param header: The header byte array
+* \param header: Caller-owned writable QSMD_HEADER_SIZE-byte header.
 */
 QSMD_EXPORT_API void qsmd_packet_header_serialize(const qsmd_network_packet* packet, uint8_t* header);
 
@@ -1032,15 +1023,15 @@ QSMD_EXPORT_API void qsmd_packet_set_utc_time(qsmd_network_packet* packet);
 *
 * \param packet: [const] A pointer to a network packet
 *
-* \return Returns true if the packet was received within the valid-time threhold
+* \return Returns true if the packet was received within the valid-time threshold
 */
 QSMD_EXPORT_API bool qsmd_packet_time_valid(const qsmd_network_packet* packet);
 
 /*!
 * \brief Serialize a packet to a byte array
 *
-* \param packet: [const] The header byte array to deserialize
-* \param pstream: A pointer to the packet structure
+* \param packet: [const] Input packet with msglen accessible payload bytes.
+* \param pstream: Caller-owned output of at least QSMD_HEADER_SIZE + packet->msglen bytes.
 * 
 * \return Returns the size of the byte stream
 */
@@ -1063,6 +1054,8 @@ QSMD_EXPORT_API bool qsmd_public_key_compare(const qsmd_client_verification_key*
 * \param enck: [const] The input encoded key
 *
 * \return: Returns true for success
+* \param enclen: Accessible encoded bytes, optionally including a trailing NUL.
+* \note The destination is unchanged on failure.
 */
 QSMD_EXPORT_API bool qsmd_public_key_decode(qsmd_client_verification_key* pubk, const char* enck, size_t enclen);
 
@@ -1074,6 +1067,7 @@ QSMD_EXPORT_API bool qsmd_public_key_decode(qsmd_client_verification_key* pubk, 
 * \param pubk: [const] A pointer to the public key structure
 *
 * \return: Returns the encoded string length
+* \note The destination capacity must be at least the value returned by qsmd_public_key_encoding_size(). Returns zero on failure.
 */
 QSMD_EXPORT_API size_t qsmd_public_key_encode(char* enck, size_t enclen, const qsmd_client_verification_key* pubk);
 
@@ -1088,14 +1082,16 @@ QSMD_EXPORT_API size_t qsmd_public_key_encoding_size(void);
 * \brief Decode a secret signature key structure and copy to an array
 *
 * \param kset: A pointer to the output server key structure
-* \param serk: [const] The input encoded secret key string
+* \param serk: [const] Readable QSMD_SIGNATURE_KEY_SERIALIZED_SIZE-byte secret record.
+* \warning Raw secret serialization is not encrypted or authenticated.
 */
 QSMD_EXPORT_API void qsmd_signature_key_deserialize(qsmd_server_signature_key* kset, const uint8_t* serk);
 
 /*!
 * \brief Encode a secret key structure and copy to a string
 *
-* \param serk: The output encoded public key string
+* \param serk: Writable QSMD_SIGNATURE_KEY_SERIALIZED_SIZE-byte secret record.
+* \warning Caller must protect and erase the serialized secret record.
 * \param kset: [const] A pointer to the secret server key structure
 */
 QSMD_EXPORT_API void qsmd_signature_key_serialize(uint8_t* serk, const qsmd_server_signature_key* kset);
@@ -1107,6 +1103,7 @@ QSMD_EXPORT_API void qsmd_signature_key_serialize(uint8_t* serk, const qsmd_serv
 * \param packet: A pointer to the packet structure
 * 
 * \return Returns true on a valid stream, false otherwise
+* \warning Legacy API: caller must provide a complete accessible header and payload, and sufficient packet payload capacity.
 */
 QSMD_EXPORT_API bool qsmd_stream_to_packet(const uint8_t* pstream, qsmd_network_packet* packet);
 

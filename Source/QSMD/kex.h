@@ -50,6 +50,7 @@
  */
 
 #ifndef QSMD_KEX_H
+/*! \brief QSMD kex header inclusion guard. */
 #define QSMD_KEX_H
 
 #include "qsmd.h"
@@ -59,25 +60,13 @@
  * \brief QSMD Key Exchange Functions.
  *
  * \details
- * This header file contains the internal key exchange functions for the Quantum Secure Messaging Protocol (QSMD).
- * QSMD supports two key exchange variants:
- * 
- * - **Duplex:** A bidirectional key exchange method that enables mutual authentication and secure session key
- *   establishment. Both parties exchange cryptographic material to derive a shared secret.
- *
- * - **Simplex:** A unidirectional key exchange method where typically the client verifies the server's identity.
- *
- * The file defines internal state structures for both the client and server roles in Duplex and Simplex key exchanges.
- * These structures encapsulate various cryptographic parameters such as key identities, session token hashes,
- * asymmetric keys (for encryption, signing, and verification), shared secrets, and session expiration times.
- *
- * The following internal (non-exportable) functions are declared:
- *
- * - \c qsmd_kex_duplex_server_key_exchange: Executes the server-side Duplex key exchange.
- * - \c qsmd_kex_duplex_client_key_exchange: Executes the client-side Duplex key exchange.
- * - \c qsmd_kex_simplex_server_key_exchange: Executes the server-side Simplex key exchange.
- * - \c qsmd_kex_simplex_client_key_exchange: Executes the client-side Simplex key exchange.
- * - \c qsmd_kex_test: Runs a suite of internal tests to validate the correctness of the key exchange operations.
+ * This header declares the mutually authenticated Duplex key exchange. Both peers hold
+ * signing identities and contribute to session establishment. Both peers can send and receive
+ * protected messages after establishment. The responder's key-query callback selects a trusted
+ * initiator verification key for the configured responder identity; the legacy request carries
+ * the responder identifier, not an independent initiator identifier.
+ * Both state records are temporary, profile-sized, and must remain under exclusive caller ownership.
+ * No Simplex key exchange implementation is supplied in this library.
  *
  * \note These functions and state structures are internal and are not part of the public QSMD API.
  */
@@ -138,7 +127,7 @@ typedef struct qsmd_kex_duplex_server_state
 	uint8_t sigkey[QSMD_ASYMMETRIC_SIGNING_KEY_SIZE];		/*!< The asymmetric signature signing-key */
 	uint8_t verkey[QSMD_ASYMMETRIC_VERIFY_KEY_SIZE];		/*!< The local asymmetric signature verification-key */
 	uint64_t expiration;									/*!< The expiration time, in seconds from epoch */
-	bool (*key_query)(uint8_t*, const uint8_t*);			/*!< The key query callback */
+	bool (*key_query)(uint8_t*, const uint8_t*);			/*!< Borrowed callback: writes QSMD_ASYMMETRIC_VERIFY_KEY_SIZE bytes for the QSMD_KEYID_SIZE-byte responder ID; returns true only for authorized trust. */
 } qsmd_kex_duplex_server_state;
 
 /**

@@ -1,0 +1,4 @@
+QSMD baseline qualification: dilithium-s5_kyber-s5_sha3_rcs256
+[PASS] QSMD native in-memory key exchange
+[PASS] QSMD certificate encoding and decoding
+Summary: 2/2 passed

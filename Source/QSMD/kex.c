@@ -1,4 +1,56 @@
-﻿#include "kex.h"
+/* 2021-2026 Quantum Resistant Cryptographic Solutions Corporation
+ * All Rights Reserved.
+ *
+ * NOTICE:
+ * This software and all accompanying materials are the exclusive property of
+ * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
+ * and technical concepts contained herein are proprietary to QRCS and are
+ * protected under applicable Canadian, U.S., and international copyright,
+ * patent, and trade secret laws.
+ *
+ * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
+ * - This software includes implementations of cryptographic primitives and
+ *   algorithms that are standardized or in the public domain, such as AES
+ *   and SHA-3, which are not proprietary to QRCS.
+ * - This software also includes cryptographic primitives, constructions, and
+ *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
+ *   related components, which are proprietary to QRCS.
+ * - All source code, implementations, protocol compositions, optimizations,
+ *   parameter selections, and engineering work contained in this software are
+ *   original works of QRCS and are protected under this license.
+ *
+ * LICENSE AND USE RESTRICTIONS:
+ * - This software is licensed under the Quantum Resistant Cryptographic Solutions
+ *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
+ * - Permission is granted solely for non-commercial evaluation, academic research,
+ *   cryptographic analysis, interoperability testing, and feasibility assessment.
+ * - Commercial use, production deployment, commercial redistribution, or
+ *   integration into products or services is strictly prohibited without a
+ *   separate written license agreement executed with QRCS.
+ * - Licensing and authorized distribution are solely at the discretion of QRCS.
+ *
+ * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
+ * Portions of this software may include experimental, novel, or evolving
+ * cryptographic designs. Use of this software is entirely at the user's risk.
+ *
+ * DISCLAIMER:
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
+ * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
+ *
+ * FULL LICENSE:
+ * This software is subject to the Quantum Resistant Cryptographic Solutions
+ * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
+ * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
+ *
+ * Written by: John G. Underhill
+ * Contact: contact@qrcscorp.ca
+ */
+
+#include "kex.h"
+#include "transport.h"
 #include "acp.h"
 #include "encoding.h"
 #include "intutils.h"
@@ -10,23 +62,40 @@
 #include "timestamp.h"
 
 /** KEX receive timeout in milliseconds. */
+/*! \brief Legacy key exchange receive timeout in milliseconds. */
 #define QSMD_KEX_RECEIVE_TIMEOUT 30000
 
+/*! \brief Exact connect request message size in bytes. */
 #define KEX_CONNECT_REQUEST_MESSAGE_SIZE (QSMD_KEYID_SIZE + QSMD_CONFIG_SIZE + QSMD_HASH_SIZE + QSMD_ASYMMETRIC_SIGNATURE_SIZE)
+/*! \brief Exact connect request packet size in bytes. */
 #define KEX_CONNECT_REQUEST_PACKET_SIZE (QSMD_HEADER_SIZE + KEX_CONNECT_REQUEST_MESSAGE_SIZE)
+/*! \brief Exact connect response message size in bytes. */
 #define KEX_CONNECT_RESPONSE_MESSAGE_SIZE (QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE + QSMD_HASH_SIZE + QSMD_ASYMMETRIC_SIGNATURE_SIZE)
+/*! \brief Exact connect response packet size in bytes. */
 #define KEX_CONNECT_RESPONSE_PACKET_SIZE (QSMD_HEADER_SIZE + KEX_CONNECT_RESPONSE_MESSAGE_SIZE)
 
+/*! \brief Exact exchange request message size in bytes. */
 #define KEX_EXCHANGE_REQUEST_MESSAGE_SIZE (QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE + QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE + QSMD_HASH_SIZE + QSMD_ASYMMETRIC_SIGNATURE_SIZE)
+/*! \brief Exact exchange request packet size in bytes. */
 #define KEX_EXCHANGE_REQUEST_PACKET_SIZE (QSMD_HEADER_SIZE + KEX_EXCHANGE_REQUEST_MESSAGE_SIZE)
+/*! \brief Exact exchange response message size in bytes. */
 #define KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE (QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE + QSMD_HASH_SIZE + QSMD_ASYMMETRIC_SIGNATURE_SIZE)
+/*! \brief Exact exchange response packet size in bytes. */
 #define KEX_EXCHANGE_RESPONSE_PACKET_SIZE (QSMD_HEADER_SIZE + KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE)
 
+/*! \brief Exact establish request message size in bytes. */
 #define KEX_ESTABLISH_REQUEST_MESSAGE_SIZE (QSMD_HASH_SIZE + QSMD_MACTAG_SIZE)
+/*! \brief Exact establish request packet size in bytes. */
 #define KEX_ESTABLISH_REQUEST_PACKET_SIZE (QSMD_HEADER_SIZE + KEX_ESTABLISH_REQUEST_MESSAGE_SIZE)
+/*! \brief Exact establish response message size in bytes. */
 #define KEX_ESTABLISH_RESPONSE_MESSAGE_SIZE (QSMD_HASH_SIZE + QSMD_MACTAG_SIZE)
+/*! \brief Exact establish response packet size in bytes. */
 #define KEX_ESTABLISH_RESPONSE_PACKET_SIZE (QSMD_HEADER_SIZE + KEX_ESTABLISH_RESPONSE_MESSAGE_SIZE)
 
+/*! \brief Send a best-effort key exchange error on the connected socket.
+* \param sock: Borrowed connected socket.
+* \param error: Protocol error code.
+*/
 static void kex_send_network_error(const qsc_socket* sock, qsmd_errors error)
 {
 	QSMD_ASSERT(sock != NULL);
@@ -39,10 +108,13 @@ static void kex_send_network_error(const qsc_socket* sock, qsmd_errors error)
 		resp.pmessage = spct + QSMD_HEADER_SIZE;
 		qsmd_packet_error_message(&resp, error);
 		qsmd_packet_header_serialize(&resp, spct);
-		qsc_socket_send(sock, spct, sizeof(spct), qsc_socket_send_flag_none);
+		qsc_socket_send_all(sock, spct, sizeof(spct), qsc_socket_send_flag_none);
 	}
 }
 
+/*! \brief Erase temporary initiator handshake material.
+* \param kcs: Exclusive writable handshake state.
+*/
 static void kex_duplex_client_reset(qsmd_kex_duplex_client_state* kcs)
 {
 	QSMD_ASSERT(kcs != NULL);
@@ -61,6 +133,9 @@ static void kex_duplex_client_reset(qsmd_kex_duplex_client_state* kcs)
 	}
 }
 
+/*! \brief Erase temporary responder handshake material.
+* \param kss: Exclusive writable handshake state.
+*/
 static void kex_duplex_server_reset(qsmd_kex_duplex_server_state* kss)
 {
 	QSMD_ASSERT(kss != NULL);
@@ -119,6 +194,12 @@ sm := Ssk(H(kid || cfg || sph))
 The client sends the kid, the config, and the signed hash to the server.
 C{ kid || cfg || sm }->S
 */
+/*! \brief Construct the initial connection request and transcript state.
+* \param kcs: Borrowed initiator handshake state, writable unless const.
+* \param cns: Exclusive session state.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsmd_errors kex_duplex_client_connect_request(qsmd_kex_duplex_client_state* kcs, qsmd_connection_state* cns, qsmd_network_packet* packetout)
 {
 	QSMD_ASSERT(kcs != NULL);
@@ -132,7 +213,7 @@ static qsmd_errors kex_duplex_client_connect_request(qsmd_kex_duplex_client_stat
 	{
 		tm = qsc_timestamp_datetime_utc();
 		
-		if (tm <= kcs->expiration)
+		if (tm != 0U && tm <= kcs->expiration)
 		{
 			uint8_t phash[QSMD_HASH_SIZE] = { 0U };
 			uint8_t shdr[QSMD_HEADER_SIZE] = { 0U };
@@ -168,7 +249,15 @@ static qsmd_errors kex_duplex_client_connect_request(qsmd_kex_duplex_client_stat
 
 			/* sign the hash and add it to the message */
 			mlen = 0U;
-			qsmd_signature_sign(packetout->pmessage + QSMD_KEYID_SIZE + QSMD_CONFIG_SIZE, &mlen, phash, QSMD_HASH_SIZE, kcs->sigkey, qsc_acp_generate);
+			if (qsmd_signature_sign(packetout->pmessage + QSMD_KEYID_SIZE + QSMD_CONFIG_SIZE, &mlen, phash, QSMD_HASH_SIZE, kcs->sigkey, qsc_acp_generate) == false || mlen != QSMD_ASYMMETRIC_SIGNATURE_SIZE + QSMD_HASH_SIZE)
+			{
+				qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+				qsc_memutils_secure_erase(&phash, sizeof(phash));
+				qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+				cns->exflag = qsmd_flag_none;
+				packetout->msglen = 0U;
+				return qsmd_error_random_failure;
+			}
 
 			/* clear the state */
 			qsc_memutils_secure_erase(phash, sizeof(phash));
@@ -213,6 +302,13 @@ The client sends a response message containing the signed hash of its encapsulat
 cipher-text and serialized header, and a copy of the cipher-text and encapsulation key.
 C{ cpta || pk || skch }-> S
 */
+/*! \brief Verify the responder exchange and construct the next key exchange request.
+* \param kcs: Borrowed initiator handshake state, writable unless const.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsmd_errors kex_duplex_client_exchange_request(qsmd_kex_duplex_client_state* kcs, qsmd_connection_state* cns, const qsmd_network_packet* packetin, qsmd_network_packet* packetout)
 {
 	QSMD_ASSERT(kcs != NULL);
@@ -230,7 +326,7 @@ static qsmd_errors kex_duplex_client_exchange_request(qsmd_kex_duplex_client_sta
 		mlen = QSMD_ASYMMETRIC_SIGNATURE_SIZE + QSMD_HASH_SIZE;
 
 		/* verify the asymmetric signature */
-		if (qsmd_signature_verify(khash, &slen, packetin->pmessage, mlen, kcs->rverkey) == true)
+		if (qsmd_signature_verify(khash, &slen, packetin->pmessage, mlen, kcs->rverkey) == true && slen == QSMD_HASH_SIZE)
 		{
 			qsc_keccak_state kstate = { 0 };
 			uint8_t phash[QSMD_HASH_SIZE] = { 0U };
@@ -256,10 +352,28 @@ static qsmd_errors kex_duplex_client_exchange_request(qsmd_kex_duplex_client_sta
 				/* generate, and encapsulate the secret */
 
 				/* store the cipher-text in the message */
-				qsmd_cipher_encapsulate(kcs->ssec, packetout->pmessage, pubk, qsc_acp_generate);
+				if (qsmd_cipher_encapsulate(kcs->ssec, packetout->pmessage, pubk, qsc_acp_generate) == false)
+				{
+					qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+					qsc_memutils_secure_erase(&phash, sizeof(phash));
+					qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+					qsc_memutils_secure_erase(&khash, sizeof(khash));
+					cns->exflag = qsmd_flag_none;
+					packetout->msglen = 0U;
+					return qsmd_error_random_failure;
+				}
 
 				/* generate the asymmetric encryption key-pair */
-				qsmd_cipher_generate_keypair(kcs->pubkey, kcs->prikey, qsc_acp_generate);
+				if (qsmd_cipher_generate_keypair(kcs->pubkey, kcs->prikey, qsc_acp_generate) == false)
+				{
+					qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+					qsc_memutils_secure_erase(&phash, sizeof(phash));
+					qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+					qsc_memutils_secure_erase(&khash, sizeof(khash));
+					cns->exflag = qsmd_flag_none;
+					packetout->msglen = 0U;
+					return qsmd_error_random_failure;
+				}
 
 				/* copy the public key to the message */
 				qsc_memutils_copy(packetout->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE, kcs->pubkey, QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE);
@@ -284,7 +398,16 @@ static qsmd_errors kex_duplex_client_exchange_request(qsmd_kex_duplex_client_sta
 
 				/* sign the hash and add it to the message */
 				mlen = 0;
-				qsmd_signature_sign(packetout->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE + QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE, &mlen, phash, QSMD_HASH_SIZE, kcs->sigkey, qsc_acp_generate);
+				if (qsmd_signature_sign(packetout->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE + QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE, &mlen, phash, QSMD_HASH_SIZE, kcs->sigkey, qsc_acp_generate) == false || mlen != QSMD_ASYMMETRIC_SIGNATURE_SIZE + QSMD_HASH_SIZE)
+				{
+					qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+					qsc_memutils_secure_erase(&phash, sizeof(phash));
+					qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+					qsc_memutils_secure_erase(&khash, sizeof(khash));
+					cns->exflag = qsmd_flag_none;
+					packetout->msglen = 0U;
+					return qsmd_error_random_failure;
+				}
 
 				qerr = qsmd_error_none;
 				cns->exflag = qsmd_flag_exchange_request;
@@ -335,6 +458,13 @@ In the event of an error, the client sends an error message to the server,
 aborting the exchange and terminating the connection on both hosts.
 C{ cm }-> S
 */
+/*! \brief Verify the peer exchange response and construct key confirmation.
+* \param kcs: Borrowed initiator handshake state, writable unless const.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsmd_errors kex_duplex_client_establish_request(qsmd_kex_duplex_client_state* kcs, qsmd_connection_state* cns, const qsmd_network_packet* packetin, qsmd_network_packet* packetout)
 {
 	QSMD_ASSERT(kcs != NULL);
@@ -352,7 +482,7 @@ static qsmd_errors kex_duplex_client_establish_request(qsmd_kex_duplex_client_st
 		mlen = QSMD_ASYMMETRIC_SIGNATURE_SIZE + QSMD_HASH_SIZE;
 
 		/* verify the asymmetric signature */
-		if (qsmd_signature_verify(khash, &slen, packetin->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE, mlen, kcs->rverkey) == true)
+		if (qsmd_signature_verify(khash, &slen, packetin->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE, mlen, kcs->rverkey) == true && slen == QSMD_HASH_SIZE)
 		{
 			qsc_keccak_state kstate = { 0 };
 			uint8_t phash[QSMD_HASH_SIZE] = { 0U };
@@ -422,7 +552,18 @@ static qsmd_errors kex_duplex_client_establish_request(qsmd_kex_duplex_client_st
 					/* version 1.3 protocol change: encrypt and add schash to establish request */
 					qsmd_packet_header_serialize(packetout, shdr);
 					qsc_rcs_set_associated(&cns->txcpr, shdr, QSMD_HEADER_SIZE);
-					qsc_rcs_transform(&cns->txcpr, packetout->pmessage, kcs->schash, QSMD_HASH_SIZE);
+					if (qsc_rcs_transform(&cns->txcpr, packetout->pmessage, kcs->schash, QSMD_HASH_SIZE) == false)
+					{
+						qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+						qsc_memutils_secure_erase(&phash, sizeof(phash));
+						qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+						qsc_memutils_secure_erase(&secb, sizeof(secb));
+						qsc_memutils_secure_erase(&prnd, sizeof(prnd));
+						qsc_memutils_secure_erase(&khash, sizeof(khash));
+						cns->exflag = qsmd_flag_none;
+						packetout->msglen = 0U;
+						return qsmd_error_transmit_failure;
+					}
 
 					/* 6) update the transcript hash with the ciphertext sch = H(sch || cpt) */
 					qsc_sha3_initialize(&kstate);
@@ -469,6 +610,12 @@ If the hahs matches, both sides have confirmed that the encrypted tunnel has bee
 Otherwise the tunnel is in an error state indicated by the message, 
 and the tunnel is torn down on both sides. 
 The client sets the operational state to session established, and is now ready to process data.
+*/
+/*! \brief Verify the final authenticated key confirmation.
+* \param kcs: Borrowed initiator handshake state, writable unless const.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \return Protocol status; a nonzero result rejects the exchange.
 */
 static qsmd_errors kex_duplex_client_establish_verify(qsmd_kex_duplex_client_state* kcs, qsmd_connection_state* cns, const qsmd_network_packet* packetin)
 {
@@ -550,6 +697,13 @@ The server sends a connect response message containing a signed hash of the publ
 and a copy of that key.
 S{ spkh || pk }-> C
 */
+/*! \brief Validate the initial request and construct the responder exchange.
+* \param kss: Borrowed writable responder handshake state.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsmd_errors kex_duplex_server_connect_response(qsmd_kex_duplex_server_state* kss, qsmd_connection_state* cns, const qsmd_network_packet* packetin, qsmd_network_packet* packetout)
 {
 	QSMD_ASSERT(cns != NULL);
@@ -565,15 +719,16 @@ static qsmd_errors kex_duplex_server_connect_response(qsmd_kex_duplex_server_sta
 	{
 		const uint8_t* pkid = packetin->pmessage;
 
-		/* compare the kid in the message, to stored kids through the interface */
-		if (kss->key_query(kss->rverkey, pkid) == true)
+		/* The legacy request carries the intended responder identifier, not the initiator identifier. */
+		if (pkid != NULL && qsc_intutils_verify(kss->keyid, pkid, QSMD_KEYID_SIZE) == 0 &&
+			kss->key_query != NULL && kss->key_query(kss->rverkey, pkid) == true)
 		{
 			uint64_t tm;
 
 			tm = qsc_timestamp_datetime_utc();
 
 			/* check the keys expiration date */
-			if (tm <= kss->expiration)
+			if (tm != 0U && tm <= kss->expiration)
 			{
 				char confs[QSMD_CONFIG_SIZE + sizeof(char)] = { 0 };
 
@@ -591,7 +746,7 @@ static qsmd_errors kex_duplex_server_connect_response(qsmd_kex_duplex_server_sta
 					mlen = QSMD_ASYMMETRIC_SIGNATURE_SIZE + QSMD_HASH_SIZE;
 
 					/* verify the asymmetric signature */
-					if (qsmd_signature_verify(phash, &slen, packetin->pmessage + QSMD_KEYID_SIZE + QSMD_CONFIG_SIZE, mlen, kss->rverkey) == true)
+					if (qsmd_signature_verify(phash, &slen, packetin->pmessage + QSMD_KEYID_SIZE + QSMD_CONFIG_SIZE, mlen, kss->rverkey) == true && slen == QSMD_HASH_SIZE)
 					{
 						qsc_keccak_state kstate = { 0 };
 						uint8_t shash[QSMD_HASH_SIZE] = { 0U };
@@ -629,7 +784,17 @@ static qsmd_errors kex_duplex_server_connect_response(qsmd_kex_duplex_server_sta
 							qsc_memutils_clear(kss->prikey, QSMD_ASYMMETRIC_DECAPSULATION_KEY_SIZE);
 
 							/* generate the asymmetric encryption key-pair */
-							qsmd_cipher_generate_keypair(kss->pubkey, kss->prikey, qsc_acp_generate);
+							if (qsmd_cipher_generate_keypair(kss->pubkey, kss->prikey, qsc_acp_generate) == false)
+							{
+								qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+								qsc_memutils_secure_erase(&phash, sizeof(phash));
+								qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+								qsc_memutils_secure_erase(&confs, sizeof(confs));
+								qsc_memutils_secure_erase(&shash, sizeof(shash));
+								cns->exflag = qsmd_flag_none;
+								packetout->msglen = 0U;
+								return qsmd_error_random_failure;
+							}
 
 							/* assemble the connection-response packet */
 							qsmd_header_create(packetout, qsmd_flag_connect_response, cns->txseq, KEX_CONNECT_RESPONSE_MESSAGE_SIZE);
@@ -649,7 +814,17 @@ static qsmd_errors kex_duplex_server_connect_response(qsmd_kex_duplex_server_sta
 
 							/* sign the hash and add it to the message */
 							mlen = 0U;
-							qsmd_signature_sign(packetout->pmessage, &mlen, phash, QSMD_HASH_SIZE, kss->sigkey, qsc_acp_generate);
+							if (qsmd_signature_sign(packetout->pmessage, &mlen, phash, QSMD_HASH_SIZE, kss->sigkey, qsc_acp_generate) == false || mlen != QSMD_ASYMMETRIC_SIGNATURE_SIZE + QSMD_HASH_SIZE)
+							{
+								qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+								qsc_memutils_secure_erase(&phash, sizeof(phash));
+								qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+								qsc_memutils_secure_erase(&confs, sizeof(confs));
+								qsc_memutils_secure_erase(&shash, sizeof(shash));
+								cns->exflag = qsmd_flag_none;
+								packetout->msglen = 0U;
+								return qsmd_error_random_failure;
+							}
 
 							/* copy the public key to the message */
 							qsc_memutils_copy(((uint8_t*)packetout->pmessage + mlen), kss->pubkey, QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE);
@@ -728,6 +903,13 @@ scph := Ssk(cpth)
 The server sends the signed hash of the cipher-text, and the cipher-text to the client.
 S{ scph || cptb }-> C
 */
+/*! \brief Process the initiator exchange and construct the responder reply.
+* \param kss: Borrowed writable responder handshake state.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsmd_errors kex_duplex_server_exchange_response(qsmd_kex_duplex_server_state* kss, qsmd_connection_state* cns, const qsmd_network_packet* packetin, qsmd_network_packet* packetout)
 {
 	QSMD_ASSERT(kss != NULL);
@@ -746,7 +928,7 @@ static qsmd_errors kex_duplex_server_exchange_response(qsmd_kex_duplex_server_st
 		mlen = QSMD_ASYMMETRIC_SIGNATURE_SIZE + QSMD_HASH_SIZE;
 
 		/* verify the asymmetric signature */
-		if (qsmd_signature_verify(khash, &slen, packetin->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE + QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE, mlen, kss->rverkey) == true)
+		if (qsmd_signature_verify(khash, &slen, packetin->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE + QSMD_ASYMMETRIC_ENCAPSULATION_KEY_SIZE, mlen, kss->rverkey) == true && slen == QSMD_HASH_SIZE)
 		{
 			qsc_keccak_state kstate = { 0 };
 			uint8_t phash[QSMD_HASH_SIZE] = { 0U };
@@ -776,7 +958,19 @@ static qsmd_errors kex_duplex_server_exchange_response(qsmd_kex_duplex_server_st
 					uint8_t prnd[(QSC_KECCAK_512_RATE * 3U)] = { 0U };
 
 					/* generate, and encapsulate the secret and store the cipher-text in the message */
-					qsmd_cipher_encapsulate(secb, packetout->pmessage, packetin->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE, qsc_acp_generate);
+					if (qsmd_cipher_encapsulate(secb, packetout->pmessage, packetin->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE, qsc_acp_generate) == false)
+					{
+						qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+						qsc_memutils_secure_erase(&phash, sizeof(phash));
+						qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+						qsc_memutils_secure_erase(&seca, sizeof(seca));
+						qsc_memutils_secure_erase(&secb, sizeof(secb));
+						qsc_memutils_secure_erase(&prnd, sizeof(prnd));
+						qsc_memutils_secure_erase(&khash, sizeof(khash));
+						cns->exflag = qsmd_flag_none;
+						packetout->msglen = 0U;
+						return qsmd_error_random_failure;
+					}
 
 					/* assemble the exstart-request packet */
 					qsmd_header_create(packetout, qsmd_flag_exchange_response, cns->txseq, KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE);
@@ -796,7 +990,19 @@ static qsmd_errors kex_duplex_server_exchange_response(qsmd_kex_duplex_server_st
 
 					/* sign the hash and add it to the message */
 					mlen = 0U;
-					qsmd_signature_sign(packetout->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE, &mlen, phash, QSMD_HASH_SIZE, kss->sigkey, qsc_acp_generate);
+					if (qsmd_signature_sign(packetout->pmessage + QSMD_ASYMMETRIC_CIPHER_TEXT_SIZE, &mlen, phash, QSMD_HASH_SIZE, kss->sigkey, qsc_acp_generate) == false || mlen != QSMD_ASYMMETRIC_SIGNATURE_SIZE + QSMD_HASH_SIZE)
+					{
+						qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+						qsc_memutils_secure_erase(&phash, sizeof(phash));
+						qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+						qsc_memutils_secure_erase(&seca, sizeof(seca));
+						qsc_memutils_secure_erase(&secb, sizeof(secb));
+						qsc_memutils_secure_erase(&prnd, sizeof(prnd));
+						qsc_memutils_secure_erase(&khash, sizeof(khash));
+						cns->exflag = qsmd_flag_none;
+						packetout->msglen = 0U;
+						return qsmd_error_random_failure;
+					}
 
 					/* initialize cSHAKE k = H(seca, secb, pkh) */
 					qsc_cshake_initialize(&kstate, qsc_keccak_rate_512, seca, sizeof(seca), kss->schash, QSMD_HASH_SIZE, secb, sizeof(secb));
@@ -883,6 +1089,13 @@ hsch = H(sch)
 cm := Ek(hsch, sh)
 S{ cm }-> C
 */
+/*! \brief Verify initiator key confirmation and construct final confirmation.
+* \param kss: Borrowed writable responder handshake state.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsmd_errors kex_duplex_server_establish_response(qsmd_kex_duplex_server_state* kss, qsmd_connection_state* cns, const qsmd_network_packet* packetin, qsmd_network_packet* packetout)
 {
 	QSMD_ASSERT(cns != NULL);
@@ -923,7 +1136,15 @@ static qsmd_errors kex_duplex_server_establish_response(qsmd_kex_duplex_server_s
 
 				qsmd_packet_header_serialize(packetout, shdr);
 				qsc_rcs_set_associated(&cns->txcpr, shdr, QSMD_HEADER_SIZE);
-				qsc_rcs_transform(&cns->txcpr, packetout->pmessage, phash, QSMD_HASH_SIZE);
+				if (qsc_rcs_transform(&cns->txcpr, packetout->pmessage, phash, QSMD_HASH_SIZE) == false)
+				{
+					qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+					qsc_memutils_secure_erase(&phash, sizeof(phash));
+					qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+					cns->exflag = qsmd_flag_none;
+					packetout->msglen = 0U;
+					return qsmd_error_transmit_failure;
+				}
 
 				qerr = qsmd_error_none;
 				cns->exflag = qsmd_flag_session_established;
@@ -948,6 +1169,21 @@ static qsmd_errors kex_duplex_server_establish_response(qsmd_kex_duplex_server_s
 	return qerr;
 }
 
+/**
+ * \brief Execute the client-side Duplex key exchange.
+ *
+ * \details
+ * This function initiates and completes the Duplex key exchange from the client side.
+ * It processes the server's response, computes the shared secret, and updates the QSMD connection state
+ * with the derived cryptographic parameters.
+ *
+ * \param kcs A pointer to the duplex client key exchange state structure.
+ * \param cns A pointer to the current QSMD connection state.
+ *
+ * \return Returns a value of type \c qsmd_errors representing the result of the key exchange operation.
+ *
+ * \note This is an internal non-exportable API.
+ */
 qsmd_errors qsmd_kex_duplex_client_key_exchange(qsmd_kex_duplex_client_state* kcs, qsmd_connection_state* cns)
 {
 	QSMD_ASSERT(kcs != NULL);
@@ -966,7 +1202,10 @@ qsmd_errors qsmd_kex_duplex_client_key_exchange(qsmd_kex_duplex_client_state* kc
 
 	if (kcs != NULL && cns != NULL)
 	{
-		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, QSMD_KEX_RECEIVE_TIMEOUT);
+		if (qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_send_time_out, QSMD_KEX_RECEIVE_TIMEOUT) != qsc_socket_exception_success)
+		{
+			return qsmd_error_connection_failure;
+		}
 		brqt = (uint8_t*)qsc_memutils_malloc(lrqt);
 
 		if (brqt != NULL)
@@ -986,7 +1225,7 @@ qsmd_errors qsmd_kex_duplex_client_key_exchange(qsmd_kex_duplex_client_state* kc
 				{
 					qsmd_packet_header_serialize(&reqt, brqt);
 					/* send the connection request */
-					slen = qsc_socket_send(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
+					slen = qsc_socket_send_all(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
 
 					/* check the size sent */
 					if (slen == KEX_CONNECT_REQUEST_PACKET_SIZE)
@@ -999,7 +1238,7 @@ qsmd_errors qsmd_kex_duplex_client_key_exchange(qsmd_kex_duplex_client_state* kc
 						resp.pmessage = brsp + QSMD_HEADER_SIZE;
 
 						/* blocking receive waits for connect response */
-						rlen = qsc_socket_receive(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+						rlen = (qsmd_transport_receive(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_CONNECT_RESPONSE_PACKET_SIZE : 0U;
 
 						if (rlen == KEX_CONNECT_RESPONSE_PACKET_SIZE)
 						{
@@ -1033,7 +1272,7 @@ qsmd_errors qsmd_kex_duplex_client_key_exchange(qsmd_kex_duplex_client_state* kc
 						qsmd_packet_header_serialize(&reqt, brqt);
 
 						/* send exchange request */
-						slen = qsc_socket_send(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
+						slen = qsc_socket_send_all(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
 
 						if (slen == KEX_EXCHANGE_REQUEST_PACKET_SIZE)
 						{
@@ -1042,7 +1281,7 @@ qsmd_errors qsmd_kex_duplex_client_key_exchange(qsmd_kex_duplex_client_state* kc
 							resp.pmessage = brsp + QSMD_HEADER_SIZE;
 
 							/* wait for exchange response */
-							rlen = qsc_socket_receive(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+							rlen = (qsmd_transport_receive(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_EXCHANGE_RESPONSE_PACKET_SIZE : 0U;
 
 							/* check the received size */
 							if (rlen == KEX_EXCHANGE_RESPONSE_PACKET_SIZE)
@@ -1077,13 +1316,13 @@ qsmd_errors qsmd_kex_duplex_client_key_exchange(qsmd_kex_duplex_client_state* kc
 						qsmd_packet_header_serialize(&reqt, brqt);
 
 						/* send the establish request packet */
-						slen = qsc_socket_send(&cns->target, brqt, KEX_ESTABLISH_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
+						slen = qsc_socket_send_all(&cns->target, brqt, KEX_ESTABLISH_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
 
 						if (slen == KEX_ESTABLISH_REQUEST_PACKET_SIZE)
 						{
 							cns->txseq += 1U;
 							/* wait for the establish response */
-							rlen = qsc_socket_receive(&cns->target, brsp, KEX_ESTABLISH_RESPONSE_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+							rlen = (qsmd_transport_receive(&cns->target, brsp, KEX_ESTABLISH_RESPONSE_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_ESTABLISH_RESPONSE_PACKET_SIZE : 0U;
 
 							if (rlen == KEX_ESTABLISH_RESPONSE_PACKET_SIZE)
 							{
@@ -1126,7 +1365,6 @@ qsmd_errors qsmd_kex_duplex_client_key_exchange(qsmd_kex_duplex_client_state* kc
 		}
 
 		kex_duplex_client_reset(kcs);
-		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, 0);
 
 		if (qerr != qsmd_error_none)
 		{
@@ -1146,6 +1384,21 @@ qsmd_errors qsmd_kex_duplex_client_key_exchange(qsmd_kex_duplex_client_state* kc
 	return qerr;
 }
 
+/**
+ * \brief Execute the server-side Duplex key exchange.
+ *
+ * \details
+ * This function processes an incoming Duplex key exchange request on the server side.
+ * It uses the server key exchange state (\c qsmd_kex_duplex_server_state) to verify client credentials,
+ * exchange the necessary asymmetric keys, and update the QSMD connection state accordingly.
+ *
+ * \param kss A pointer to the duplex server key exchange state structure.
+ * \param cns A pointer to the current QSMD connection state.
+ *
+ * \return Returns a value of type \c qsmd_errors indicating the outcome of the key exchange process.
+ *
+ * \note This is an internal non-exportable API.
+ */
 qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* kss, qsmd_connection_state* cns)
 {
 	QSMD_ASSERT(kss != NULL);
@@ -1164,7 +1417,10 @@ qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* ks
 
 	if (kss != NULL && cns != NULL)
 	{
-		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, QSMD_KEX_RECEIVE_TIMEOUT);
+		if (qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_send_time_out, QSMD_KEX_RECEIVE_TIMEOUT) != qsc_socket_exception_success)
+		{
+			return qsmd_error_connection_failure;
+		}
 		brsp = (uint8_t*)qsc_memutils_malloc(lrsp);
 
 		if (brsp != NULL)
@@ -1178,7 +1434,7 @@ qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* ks
 				reqt.pmessage = brqt + QSMD_HEADER_SIZE;
 
 				/* blocking receive waits for client connect request */
-				rlen = qsc_socket_receive(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+				rlen = (qsmd_transport_receive(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_CONNECT_REQUEST_PACKET_SIZE : 0U;
 
 				if (rlen == KEX_CONNECT_REQUEST_PACKET_SIZE)
 				{
@@ -1197,7 +1453,7 @@ qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* ks
 						if (qerr == qsmd_error_none)
 						{
 							qsmd_packet_header_serialize(&resp, brsp);
-							slen = qsc_socket_send(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
+							slen = qsc_socket_send_all(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
 
 							if (slen == KEX_CONNECT_RESPONSE_PACKET_SIZE)
 							{
@@ -1221,7 +1477,7 @@ qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* ks
 					qsc_memutils_clear(brqt, KEX_CONNECT_REQUEST_PACKET_SIZE);
 
 					/* wait for the exchange request */
-					rlen = qsc_socket_receive(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+					rlen = (qsmd_transport_receive(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_EXCHANGE_REQUEST_PACKET_SIZE : 0U;
 
 					if (rlen == KEX_EXCHANGE_REQUEST_PACKET_SIZE)
 					{
@@ -1238,7 +1494,7 @@ qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* ks
 							if (qerr == qsmd_error_none)
 							{
 								qsmd_packet_header_serialize(&resp, brsp);
-								slen = qsc_socket_send(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
+								slen = qsc_socket_send_all(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
 
 								if (slen == KEX_EXCHANGE_RESPONSE_PACKET_SIZE)
 								{
@@ -1263,7 +1519,7 @@ qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* ks
 					qsc_memutils_clear(brqt, KEX_ESTABLISH_REQUEST_PACKET_SIZE);
 
 					/* wait for the establish request */
-					rlen = qsc_socket_receive(&cns->target, brqt, KEX_ESTABLISH_REQUEST_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+					rlen = (qsmd_transport_receive(&cns->target, brqt, KEX_ESTABLISH_REQUEST_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_ESTABLISH_REQUEST_PACKET_SIZE : 0U;
 
 					if (rlen == KEX_ESTABLISH_REQUEST_PACKET_SIZE)
 					{
@@ -1280,7 +1536,7 @@ qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* ks
 							if (qerr == qsmd_error_none)
 							{
 								qsmd_packet_header_serialize(&resp, brsp);
-								slen = qsc_socket_send(&cns->target, brsp, KEX_ESTABLISH_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
+								slen = qsc_socket_send_all(&cns->target, brsp, KEX_ESTABLISH_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
 
 								if (slen == KEX_ESTABLISH_RESPONSE_PACKET_SIZE)
 								{
@@ -1316,7 +1572,6 @@ qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* ks
 		}
 
 		kex_duplex_server_reset(kss);
-		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, 0);
 
 		if (qerr != qsmd_error_none)
 		{
@@ -1337,6 +1592,45 @@ qsmd_errors qsmd_kex_duplex_server_key_exchange(qsmd_kex_duplex_server_state* ks
 }
 
 #if defined(QSMD_KEX_TEST_ENABLED)
+/*! \brief Disposable verification key for the sequential in-memory KEX test. */
+static uint8_t kex_test_verify_key[QSMD_ASYMMETRIC_VERIFY_KEY_SIZE];
+
+/*! \brief Returns the disposable initiator key for the test identity only.
+* \param rvkey: [uint8_t*] Writable QSMD_ASYMMETRIC_VERIFY_KEY_SIZE-byte destination.
+* \param pkid: [const uint8_t*] QSMD_KEYID_SIZE-byte test identity.
+* \return [bool] True on matching test identity; false without writing otherwise.
+* \warning Sequential test use only.
+*/
+static bool kex_test_key_query(uint8_t* rvkey, const uint8_t* pkid)
+{
+	const uint8_t id[QSMD_KEYID_SIZE] = { 0U };
+	bool res;
+
+	res = (rvkey != NULL && pkid != NULL && qsc_intutils_verify(id, pkid, sizeof(id)) == 0);
+	if (res == true)
+	{
+		qsc_memutils_copy(rvkey, kex_test_verify_key, sizeof(kex_test_verify_key));
+	}
+	return res;
+}
+
+/**
+ * \brief Run internal tests for the key exchange functions.
+ *
+ * \details
+ * This function executes a suite of internal tests designed to validate the correct operation of the QSMD
+ * key exchange mechanisms. The tests include:
+ *
+ * - Verifying the proper initialization and management of state structures for both Duplex and Simplex modes.
+ * - Testing the cryptographic operations involved in key generation, shared secret derivation, and session token hashing.
+ * - Ensuring that the key exchange functions correctly update the QSMD connection state.
+ *
+ * The function returns true if all internal tests pass, confirming the reliability and correctness of the key exchange implementation.
+ *
+ * \return Returns true if the key exchange tests succeed; otherwise, false.
+ *
+ * \note This is an internal non-exportable API.
+ */
 bool qsmd_kex_test(void)
 {
 	qsmd_kex_duplex_client_state dkcs = { 0 };
@@ -1352,8 +1646,15 @@ bool qsmd_kex_test(void)
 
 	pckclt.pmessage = mclt;
 	pcksrv.pmessage = msrv;
-	qsmd_signature_generate_keypair(dkcs.verkey, dkcs.sigkey, qsc_acp_generate);
-	qsmd_signature_generate_keypair(dkss.verkey, dkss.sigkey, qsc_acp_generate);
+	if (qsmd_signature_generate_keypair(dkcs.verkey, dkcs.sigkey, qsc_acp_generate) == false ||
+		qsmd_signature_generate_keypair(dkss.verkey, dkss.sigkey, qsc_acp_generate) == false)
+	{
+		qsc_memutils_secure_erase(&dkcs, sizeof(dkcs));
+		qsc_memutils_secure_erase(&dkss, sizeof(dkss));
+		return false;
+	}
+	dkss.key_query = kex_test_key_query;
+	qsc_memutils_copy(kex_test_verify_key, dkcs.verkey, sizeof(kex_test_verify_key));
 	qsc_memutils_copy(dkcs.rverkey, dkss.verkey, QSMD_ASYMMETRIC_VERIFY_KEY_SIZE);
 	qsc_memutils_copy(dkss.rverkey, dkcs.verkey, QSMD_ASYMMETRIC_VERIFY_KEY_SIZE);
 
@@ -1397,6 +1698,12 @@ bool qsmd_kex_test(void)
 			}
 		}
 	}
+
+	qsc_memutils_clear(kex_test_verify_key, sizeof(kex_test_verify_key));
+	qsc_memutils_secure_erase(&dkcs, sizeof(dkcs));
+	qsc_memutils_secure_erase(&dkss, sizeof(dkss));
+	qsc_memutils_secure_erase(&cnc, sizeof(cnc));
+	qsc_memutils_secure_erase(&cns, sizeof(cns));
 
 	return res;
 }
