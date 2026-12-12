@@ -42,3 +42,7 @@ Use the `Runners/` and `Harness/` files inside each campaign; reconstruct their 
 ## Governance
 
 Preserve original logs and manifests, record SHA-256 and verified GitHub commit identities, and upgrade the catalogue incrementally. Only reviewed and source-matched results may be promoted from provisional staging to release assurance. The project repository's license governs public research use; private commercial license terms must be separately authorized and must not be replaced with QRCS-PREL by assumption.
+
+## QSMP-06 current GitHub qualification
+
+[Source-matched Windows/MSVC and Linux/GCC CI receipts](Components/Protocol/QSMP-06-CI-Qualification/README.md) document exact tested commits, pin, job IDs and exclusions. In-memory Windows PASS is not live Windows transport qualification or formal protocol verification.

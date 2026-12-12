@@ -1,15 +1,17 @@
 {
   "status": "temporary",
   "executed_campaigns": [
-    "QSMP-04D-Public-Baseline"
+    "QSMP-04D-Public-Baseline",
+    "QSMP-06-CI-Qualification"
   ],
   "open_qualification_gates": [
-    "Windows MSVC native build and integration",
+    "Windows live sockets, concurrent sessions, asymmetric ratchet and teardown not exercised by in-memory MSVC CTest",
     "Linux GCC/Clang release and sanitizer matrix on exact candidate sources",
     "full inherited 19-test legacy suite for each product",
     "cross-host, ARM and supported accelerator qualifications",
     "lifecycle, cancellation, concurrent-session TSan coverage",
     "wire revision/authenticated profile identifiers frozen to governing specification",
     "static, coverage, fuzz and formal design proof publication"
-  ]
+  ],
+  "current_ci_receipt": "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/ci-receipts.json"
 }
