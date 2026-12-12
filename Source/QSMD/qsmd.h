@@ -62,7 +62,8 @@
 * \brief QSMD protocol configuration, records and public operations.
 * \details Define at most one QSMD_CONFIG_* selector for every translation unit.
 * If none is defined, the historical Dilithium/Kyber selector is used.
-* Compile QSC and the protocol with matching asymmetric parameter selections and ISA.
+* Legacy builds require matching QSC asymmetric selections. Private profiles use
+* explicit parameter APIs and require matching ISA and QSMD private selectors.
 * The compatibility interfaces retain historical algorithm names; transmitted identifiers
 * are not interchangeable with other protocol versions or cryptographic parameter sets.
 * The current QSC rejects the former McEliece 348864 selection. Experimental and alternate
@@ -79,6 +80,15 @@
 /*! \def QSMD_CONFIG_SPHINCS_MCELIECE
 * \brief Select the QSC SPHINCS+/SLH-DSA and Classic McEliece compatibility interfaces.
 */
+#include "qsmdcommon.h"
+#include "socketbase.h"
+
+#if defined(QSMD_PRIVATE_PROFILE)
+#	if defined(QSMD_CONFIG_DILITHIUM_KYBER) || defined(QSMD_CONFIG_DILITHIUM_MCELIECE) || defined(QSMD_CONFIG_SPHINCS_MCELIECE)
+#		error "Do not mix private and legacy QSMD profile selectors."
+#	endif
+#	include "private_profile.h"
+#else
 #if (defined(QSMD_CONFIG_DILITHIUM_KYBER) + defined(QSMD_CONFIG_DILITHIUM_MCELIECE) + defined(QSMD_CONFIG_SPHINCS_MCELIECE)) > 1
 #	error "Select exactly one QSMD cryptographic profile."
 #endif
@@ -86,9 +96,6 @@
 #if !defined(QSMD_CONFIG_DILITHIUM_KYBER) && !defined(QSMD_CONFIG_DILITHIUM_MCELIECE) && !defined(QSMD_CONFIG_SPHINCS_MCELIECE)
 #	define QSMD_CONFIG_DILITHIUM_KYBER
 #endif
-
-#include "qsmdcommon.h"
-#include "socketbase.h"
 
 #if defined(QSMD_CONFIG_DILITHIUM_KYBER)
 #	include "dilithium.h"
@@ -120,6 +127,8 @@
 #	if (defined(QSC_SPHINCSPLUS_S1S128SHAKERS) + defined(QSC_SPHINCSPLUS_S3S192SHAKERS) + defined(QSC_SPHINCSPLUS_S5S256SHAKERS) + defined(QSC_SPHINCSPLUS_S6S512SHAKERS)) != 1
 #		error "Select exactly one QSC SPHINCS+ compatibility parameter set."
 #	endif
+#endif
+
 #endif
 
 /*!
@@ -169,7 +178,9 @@
 * \def QSMD_ASYMMETRIC_SECRET_SIZE
 * \brief The Simplex 256-bit symmetric cipher key size
 */
+#if !defined(QSMD_PRIVATE_PROFILE)
 #define QSMD_ASYMMETRIC_SECRET_SIZE 32U
+#endif
 
 /*!
 * \def QSMD_CLIENT_PORT
@@ -285,7 +296,7 @@
 * \def QSMD_SECRET_SIZE
 * \brief The size of the shared secret for each channel
 */
-#define QSMD_SECRET_SIZE 32U
+#define QSMD_SECRET_SIZE QSMD_ASYMMETRIC_SECRET_SIZE
 
 /*!
 * \def QSMD_SEQUENCE_SIZE
@@ -334,7 +345,9 @@
 extern const char QSMD_CONFIG_STRING[QSMD_CONFIG_SIZE];
 /** \endcond DOXYGEN_NO_DOCUMENT */
 
-#if defined(QSMD_CONFIG_DILITHIUM_KYBER)
+#if defined(QSMD_PRIVATE_PROFILE)
+	/* The private profile header supplies parameter sizes and operation aliases. */
+#elif defined(QSMD_CONFIG_DILITHIUM_KYBER)
 
 	/*!
 	 * \def qsmd_cipher_generate_keypair

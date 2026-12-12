@@ -176,6 +176,7 @@
     <ClInclude Include="client.h" />
     <ClInclude Include="ratchet_sync.h" />
     <ClInclude Include="transport.h" />
+    <ClInclude Include="private_profile.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="kex.c" />

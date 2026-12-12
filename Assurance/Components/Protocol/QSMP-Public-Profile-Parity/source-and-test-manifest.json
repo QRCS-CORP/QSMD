@@ -1,0 +1,339 @@
+{
+  "schema": "qrcs-qsmp-public-core-parity-20261211",
+  "protocol": "QSMD",
+  "sdk_reference": "QSMDE",
+  "dependency_archive": "QSC(8).zip",
+  "dependency_archive_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
+  "linked_qsc_library_sha256": "0687c5f4e850c5610c1ae1cbb1d119c47d8d290e8386a6261e2021ec414021e1",
+  "hardware_scope": "Linux x86-64 local/loopback, build with GCC/Clang as identified per command",
+  "build_test_receipts": [
+    {
+      "campaign": "qualification-representative",
+      "pass_groups": 10,
+      "failed_or_incomplete_executions": 0,
+      "cases": [
+        {
+          "name": "legacy",
+          "status": "pass",
+          "groups": 2,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "synchronized",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-01",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        }
+      ]
+    },
+    {
+      "campaign": "qualification-all",
+      "pass_groups": 69,
+      "failed_or_incomplete_executions": 0,
+      "cases": [
+        {
+          "name": "legacy",
+          "status": "pass",
+          "groups": 2,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "synchronized",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-01",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-02",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-03",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-04",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-05",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-06",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-07",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-08",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-09",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-10",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-11",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-12",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "responder-01",
+          "status": "pass",
+          "groups": 5,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "responder-07",
+          "status": "pass",
+          "groups": 5,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "responder-12",
+          "status": "pass",
+          "groups": 5,
+          "build_exit": 0,
+          "runtime_exit": 0
+        }
+      ]
+    },
+    {
+      "campaign": "qualification-sanitizers",
+      "pass_groups": 10,
+      "failed_or_incomplete_executions": 0,
+      "cases": [
+        {
+          "name": "legacy",
+          "status": "pass",
+          "groups": 2,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "synchronized",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-01",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        }
+      ]
+    },
+    {
+      "campaign": "qualification-clang",
+      "pass_groups": 10,
+      "failed_or_incomplete_executions": 0,
+      "cases": [
+        {
+          "name": "legacy",
+          "status": "pass",
+          "groups": 2,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "synchronized",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        },
+        {
+          "name": "profile-01",
+          "status": "pass",
+          "groups": 4,
+          "build_exit": 0,
+          "runtime_exit": 0
+        }
+      ]
+    }
+  ],
+  "source_files": [
+    {
+      "path": "Source/QSMD/QSMD.vcxproj",
+      "sha256": "3df8d56936c5282698efc247524f4d348c4e71ef7e757b83ca16a514ca637f70",
+      "bytes": 9748
+    },
+    {
+      "path": "Source/QSMD/QSMD.vcxproj.filters",
+      "sha256": "34d94e71fce88c75b794ee56ceb0f2aeaaea0c553fd62c538f1eebb19e19917b",
+      "bytes": 2114
+    },
+    {
+      "path": "Source/QSMD/client.c",
+      "sha256": "1aa2f076644a8c049a110b2e51660acf9acc64061d66a9d2c8f3693eda127ef4",
+      "bytes": 102002
+    },
+    {
+      "path": "Source/QSMD/client.h",
+      "sha256": "df8a141942ade27959b8ebea456649a383830839cab57fa89419aa5a4cb90dc3",
+      "bytes": 18628
+    },
+    {
+      "path": "Source/QSMD/doxymain.h",
+      "sha256": "f562db9969d08f4fe5ac90ec99cea21d26a6788784be981ddb97dc0493dfd5bc",
+      "bytes": 7311
+    },
+    {
+      "path": "Source/QSMD/kex.c",
+      "sha256": "91fc0ce273459b542eeb84b0f0f42acc224e48f728337467a9f1dc726e64196b",
+      "bytes": 66956
+    },
+    {
+      "path": "Source/QSMD/kex.h",
+      "sha256": "ebe6fcec62d56030632718dbcb83b916213e1a13d4c43e672001d92ea4079da7",
+      "bytes": 9821
+    },
+    {
+      "path": "Source/QSMD/logger.c",
+      "sha256": "6f83fc6909a9d2e456311f072b7f00e2512120aca8cdf0bf186bd4c2cdaac56f",
+      "bytes": 8818
+    },
+    {
+      "path": "Source/QSMD/logger.h",
+      "sha256": "cb780bb06def124e6cb879f7e13641bf74a5e36106ded655b5f039462f6094a4",
+      "bytes": 8130
+    },
+    {
+      "path": "Source/QSMD/private_profile.h",
+      "sha256": "48b4cf8c4bc4a077fe068b5be33aee211e47b12bfadea9fb707fc0357213f9e2",
+      "bytes": 18628
+    },
+    {
+      "path": "Source/QSMD/qsmd.c",
+      "sha256": "c1a946a1dec168802c09cfdcebd42c032e450598807eb96dc3d8582c69468d24",
+      "bytes": 42125
+    },
+    {
+      "path": "Source/QSMD/qsmd.h",
+      "sha256": "166c71403212f593bdff95bd09281a269fd4e61b19f3eeba77723431a87ff9a0",
+      "bytes": 41286
+    },
+    {
+      "path": "Source/QSMD/qsmdcommon.h",
+      "sha256": "23194d57ad0ce2621f4d7623f6437c616432ee4312fc501b4e258279250ea638",
+      "bytes": 4580
+    },
+    {
+      "path": "Source/QSMD/ratchet_sync.h",
+      "sha256": "25ae55614bdda92df5f14f107ec59951f55f5e6b2b3e355f182f506b2f25d01e",
+      "bytes": 17846
+    },
+    {
+      "path": "Source/QSMD/transport.h",
+      "sha256": "a2af5d16e0364b56042af9565544a0987a9188fcb26fa692b6e428499dd414d3",
+      "bytes": 5482
+    },
+    {
+      "path": "Tests/Harness/qsmd-legacy.c",
+      "sha256": "4499f3aa49833ef48b3c8953eaea2e8917117de1a216454ac8764315ae3d67f2",
+      "bytes": 3468
+    },
+    {
+      "path": "Tests/Harness/qsmd-profile.c",
+      "sha256": "2e4a87f7aca862aae4113197626cc33cf3b755c934561dbbe347738c35cf37c4",
+      "bytes": 15081
+    },
+    {
+      "path": "Tests/Harness/qsmd-responder.c",
+      "sha256": "20e8b5bf3f52ed75934ae403ed69399912531fb940e66d098c6156cd19a58849",
+      "bytes": 15557
+    },
+    {
+      "path": "Tests/Harness/qsmd-synchronized.c",
+      "sha256": "df8c701300fd5b8b312069736fb4b4431ff57bd61e45796ac4a38004d0384881",
+      "bytes": 15097
+    },
+    {
+      "path": "Tests/README.md",
+      "sha256": "6dc23bdc8f3bae144ee62b544dc602d3e019fef9a1bc62815767851d5aa028ee",
+      "bytes": 1527
+    },
+    {
+      "path": "Tests/build-qsc-linux.sh",
+      "sha256": "cc275ed3b408f39e052a3d288bbf7ea1b74358cee93cba803f333920bc72b9cf",
+      "bytes": 890
+    },
+    {
+      "path": "Tests/qsc-source-list.txt",
+      "sha256": "b45344d20cb6f4b508c257e9fcf048ef1cbe03f5c1ec143a82cab996470f3708",
+      "bytes": 2291
+    },
+    {
+      "path": "Tests/run-native.py",
+      "sha256": "72d5e5dd6c770eb494fd87a4924e1b61f9e75ba9040ac899b8a5b18df2a15840",
+      "bytes": 8432
+    }
+  ],
+  "note": "Historic private-named profile campaigns remain immutable; this record represents new public source executions. Machine source parity requires applying shared SDK companion patch."
+}

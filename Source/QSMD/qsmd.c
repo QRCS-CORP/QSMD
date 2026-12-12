@@ -62,7 +62,7 @@
 
 #if defined(QSMD_RATCHET_SYNC_EXPERIMENTAL) || defined(QSMD_RATCHET_SYNC_INTEGRATION)
 #	include "ratchet_sync.h"
-#	if (defined(QSMD_RATCHET_SYNC_EXPERIMENTAL) && !defined(QSMD_KEX_TEST_ENABLED)) || (!defined(QSMD_SYNC_FRAGMENTED) && (!defined(QSMD_CONFIG_DILITHIUM_KYBER) || !defined(QSC_DILITHIUM_S5P87) || !defined(QSC_KYBER_S5K4P1024)))
+#	if (defined(QSMD_RATCHET_SYNC_EXPERIMENTAL) && !defined(QSMD_KEX_TEST_ENABLED)) || (!defined(QSMD_PRIVATE_PROFILE) && !defined(QSMD_SYNC_FRAGMENTED) && (!defined(QSMD_CONFIG_DILITHIUM_KYBER) || !defined(QSC_DILITHIUM_S5P87) || !defined(QSC_KYBER_S5K4P1024)))
 #		error The synchronized wire revision requires the default ML-DSA-87/ML-KEM-1024 profile.
 #	endif
 /*! \brief Provisional distinct synchronized profile, bound by the existing KEX transcript and KDF. */

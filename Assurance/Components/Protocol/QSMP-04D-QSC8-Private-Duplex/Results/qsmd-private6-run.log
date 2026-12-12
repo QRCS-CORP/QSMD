@@ -1,0 +1,8 @@
+QSMD private profile qualification: qsmd2_slh256s_frodo1344_rcs512
+KEM secret=32 pk=21520 sk=43088 ct=21696 signature=29792
+[PASS] native in-memory KEX
+[PASS] public credential encoding
+[PASS] exact private credential serialization
+Live owners: client=22 server=0 epochs=3/3 completed=1/1
+[PASS] TCP KEX and three synchronized ratchets, four application epochs
+Summary: 4/4 passed

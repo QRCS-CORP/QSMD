@@ -39,6 +39,9 @@
     <ClInclude Include="transport.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="private_profile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="qsmd.c">

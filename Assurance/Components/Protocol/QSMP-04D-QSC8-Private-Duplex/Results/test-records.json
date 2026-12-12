@@ -1,0 +1,509 @@
+{
+  "source_campaign": "QSMP-04D-QSC8-Private-Duplex",
+  "records": [
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private1-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private1-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private1-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private1-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private1-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private1-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private1-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private1-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private10-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private10-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private10-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private10-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private10-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private10-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private10-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private10-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private11-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private11-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private11-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private11-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private11-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private11-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private11-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private11-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private12-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private12-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private12-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private12-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private12-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private12-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private12-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private12-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private2-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private2-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private2-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private2-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private2-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private2-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private2-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private2-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private3-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private3-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private3-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private3-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private3-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private3-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private3-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private3-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private4-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private4-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private4-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private4-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private4-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private4-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private4-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private4-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private5-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private5-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private5-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private5-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private5-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private5-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private5-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private5-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private6-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private6-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private6-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private6-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private6-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private6-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private6-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private6-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private7-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private7-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private7-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private7-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private7-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private7-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private7-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private7-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private8-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private8-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private8-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private8-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private8-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private8-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private8-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private8-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private9-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private9-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private9-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private9-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private9-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private9-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-private9-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-private9-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder1-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder1-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder1-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder1-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder1-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder1-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder1-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder1-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder1-run-0009",
+      "result": "pass",
+      "reported_label": "responder-origin asymmetric ratchet: three asymmetric updates, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder1-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder12-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder12-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder12-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder12-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder12-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder12-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder12-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder12-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder12-run-0009",
+      "result": "pass",
+      "reported_label": "responder-origin asymmetric ratchet: three asymmetric updates, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder12-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder6-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder6-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder6-run-0004",
+      "result": "pass",
+      "reported_label": "public credential encoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder6-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder6-run-0005",
+      "result": "pass",
+      "reported_label": "exact private credential serialization",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder6-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder6-run-0007",
+      "result": "pass",
+      "reported_label": "TCP KEX and three synchronized ratchets, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder6-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Duplex-qsmd-responder6-run-0009",
+      "result": "pass",
+      "reported_label": "responder-origin asymmetric ratchet: three asymmetric updates, four application epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Results/qsmd-responder6-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    }
+  ]
+}

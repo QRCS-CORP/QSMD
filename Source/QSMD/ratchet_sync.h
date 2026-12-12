@@ -71,7 +71,10 @@
 
 /*! \brief Select QSMD_RATCHET_SYNC_INTEGRATION explicitly for the synchronized native owner, or QSMD_RATCHET_SYNC_EXPERIMENTAL with KEX_TEST_ENABLED for the isolated diagnostic path. Neither mode is the legacy default. */
 /*! \brief Provisional synchronized profile identifier, zero-padded to the native configuration extent. */
-#if defined(QSMD_RATCHET_SYNC_INTEGRATION) && (defined(QSMD_CONFIG_DILITHIUM_MCELIECE) || defined(QSMD_CONFIG_SPHINCS_MCELIECE))
+#if defined(QSMD_PRIVATE_PROFILE)
+/*! \brief Private synchronized wire identifier selected by the protocol. */
+#define QSMD_SYNC_PROFILE QSMD_PRIVATE_CONFIG_STRING
+#elif defined(QSMD_RATCHET_SYNC_INTEGRATION) && (defined(QSMD_CONFIG_DILITHIUM_MCELIECE) || defined(QSMD_CONFIG_SPHINCS_MCELIECE))
 /*! \brief Enable bounded request fragmentation only in a distinct McEliece wire profile. */
 #define QSMD_SYNC_FRAGMENTED
 #if defined(QSMD_CONFIG_DILITHIUM_MCELIECE) && defined(QSC_DILITHIUM_S3P65) && defined(QSC_MCELIECE_S3N4608T96)
