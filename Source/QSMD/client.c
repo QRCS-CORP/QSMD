@@ -1417,7 +1417,7 @@ qsmd_errors qsmd_client_duplex_connect_ipv4(const qsmd_server_signature_key* kse
 					{
 						/* initialize the client */
 						client_duplex_state_initialize(kcs, prcv->pcns, kset, rverkey);
-						/* perform the simplex key exchange */
+						/* perform the duplex key exchange */
 						qerr = qsmd_kex_duplex_client_key_exchange(kcs, prcv->pcns);
 						/* clear the kex state */
 						qsc_memutils_secure_erase(kcs, sizeof(qsmd_kex_duplex_client_state));
@@ -1606,7 +1606,7 @@ qsmd_errors qsmd_client_duplex_connect_ipv6(const qsmd_server_signature_key* kse
 					{
 						/* initialize the client */
 						client_duplex_state_initialize(kcs, prcv->pcns, kset, rverkey);
-						/* perform the simplex key exchange */
+						/* perform the duplex key exchange */
 						qerr = qsmd_kex_duplex_client_key_exchange(kcs, prcv->pcns);
 						/* clear the kex state */
 						qsc_memutils_secure_erase(kcs, sizeof(qsmd_kex_duplex_client_state));
