@@ -912,7 +912,7 @@ QSMD_EXPORT_API void qsmd_header_create(qsmd_network_packet* packetout, qsmd_fla
 * \param sequence: The packet sequence number
 * \param msglen: The length of the message array
 *
-* \return: Returns the function error state
+* \return: Protocol status, including qsmd_error_channel_down when the receive counter is exhausted.
 */
 QSMD_EXPORT_API qsmd_errors qsmd_header_validate(qsmd_connection_state* cns, const qsmd_network_packet* packetin, qsmd_flags kexflag, qsmd_flags pktflag, uint64_t sequence, uint32_t msglen);
 
