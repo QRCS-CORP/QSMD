@@ -1,0 +1,234 @@
+theory QSMD_Current
+
+begin
+
+builtins: hashing, signing, asymmetric-encryption, symmetric-encryption
+functions: kd/2, advance/1, seed/1, rekey/2
+
+// A registered verification key identifies the pinned credential.
+// Two independent fixed configurations are modeled; no runtime negotiation.
+rule Settings:
+  [ ] --> [ !Profile('profile_a'), !Profile('profile_b') ]
+
+rule Register:
+  [ Fr(~ltk) ] --> [ !Cred(pk(~ltk),~ltk), Out(pk(~ltk)) ]
+
+rule RevealSigning:
+  [ !Cred(a,sk) ] --[ RevealSigning(a) ]-> [ Out(sk) ]
+
+// Ephemeral exposure is conservative: even after erasure, the adversary
+// may ask for a modeled key. Secrecy lemmas explicitly exclude that event.
+rule RevealEphemeral:
+  [ !Ephemeral(a,esk) ] --[ RevealEphemeral(a) ]-> [ Out(esk) ]
+
+rule RevealSession:
+  [ !Session(sid,k) ] --[ RevealSession(sid) ]-> [ Out(k) ]
+
+// The two registered credential identities stand for the configured
+// key IDs and verification keys; initial request contains signed public header.
+rule ClientStart:
+  let rh = h(<hdr,p,s>)
+      th = h(<h(<p,s,c>),rh>)
+  in
+  [ !Profile(p), !Cred(c,csk), !Cred(s,ssk), Fr(~r), In(hdr) ]
+  --> [ CWait(~r,p,c,s,th),
+        Out(<'request',p,c,s,hdr,sign(rh,csk)>) ]
+
+rule ServerOffer:
+  let rh = h(<h0,p,s>)
+      t0 = h(<h(<p,s,c>),rh>)
+      oh = h(<h1,pk(~es)>)
+      t1 = h(<t0,oh>)
+  in
+  [ !Profile(p), !Cred(s,ssk), !Cred(c,csk),
+    In(<'request',p,c,s,h0,sign(rh,csk)>), Fr(~es), In(h1) ]
+  --[ Offered(p,c,s,pk(~es)) ]->
+  [ SWait(p,c,s,~es,t1), !Ephemeral(pk(~es),~es),
+    Out(<'offer',h1,pk(~es),sign(oh,ssk)>) ]
+
+rule ClientExchange:
+  let oh = h(<h1,eps>)
+      ct1 = aenc(~z1,eps)
+      xh = h(<h2,ct1,pk(~ec)>)
+      t2 = h(<h(<t0,oh>),xh>)
+  in
+  [ CWait(r,p,c,s,t0), !Cred(s,ssk), !Cred(c,csk),
+    In(<'offer',h1,eps,sign(oh,ssk)>), Fr(~z1), Fr(~ec), In(h2) ]
+  --[ ClientContribution(p,c,s,eps,pk(~ec),t2) ]->
+  [ CWaitResponse(r,p,c,s,eps,~ec,~z1,t2), !Ephemeral(pk(~ec),~ec),
+    Out(<'exchange',h2,ct1,pk(~ec),sign(xh,csk)>) ]
+
+rule ServerExchange:
+  let ct1 = aenc(z1,pk(es))
+      xh = h(<h2,ct1,epc>)
+      t2 = h(<t1,xh>)
+      ct2 = aenc(~z2,epc)
+      yh = h(<h3,ct2>)
+      t3 = h(<t2,yh>)
+      k = kd(<z1,~z2>,t3)
+  in
+  [ SWait(p,c,s,es,t1), !Cred(c,csk), !Cred(s,ssk),
+    In(<'exchange',h2,ct1,epc,sign(xh,csk)>), Fr(~z2), In(h3) ]
+  --[ ServerKey(p,c,s,pk(es),epc,t3,k) ]->
+  [ SConfirm(p,c,s,pk(es),epc,t3,k),
+    Out(<'response',h3,ct2,sign(yh,ssk)>) ]
+
+rule ClientExchangeConfirm:
+  let ct2 = aenc(z2,pk(ec))
+      yh = h(<h3,ct2>)
+      t3 = h(<t2,yh>)
+      k = kd(<z1,z2>,t3)
+      conf = senc(<'client_confirm',t3>,kd(k,'c2s'))
+      sid = h(<t3,conf>)
+  in
+  [ CWaitResponse(r,p,c,s,eps,ec,z1,t2), !Cred(s,ssk),
+    In(<'response',h3,ct2,sign(yh,ssk)>) ]
+  --[ ClientKey(p,c,s,eps,pk(ec),sid,k) ]->
+  [ CConfirm(r,p,c,s,eps,pk(ec),sid,k),
+    Out(conf) ]
+
+rule ServerConfirm:
+  let conf = senc(<'client_confirm',t3>,kd(k,'c2s'))
+      sid = h(<t3,conf>)
+  in
+  [ SConfirm(p,c,s,eps,epc,t3,k), In(conf) ]
+  --[ ServerCommit(p,c,s,eps,epc,sid,k) ]->
+  [ SOpen(sid,k,'zero',c,s), !Session(sid,k),
+    Out(senc(<'server_confirm',h(sid)>,kd(k,'s2c'))) ]
+
+rule ClientConfirm:
+  [ CConfirm(r,p,c,s,eps,epc,sid,k),
+    In(senc(<'server_confirm',h(sid)>,kd(k,'s2c'))) ]
+  --[ ClientCommit(p,c,s,eps,epc,sid,k) ]->
+  [ COpen(sid,k,'zero',c,s), !Session(sid,k) ]
+
+lemma handshake_reachable: exists-trace
+  "Ex p c s eps epc sid k #i #j. ServerCommit(p,c,s,eps,epc,sid,k)@i & ClientCommit(p,c,s,eps,epc,sid,k)@j & #i < #j"
+
+lemma server_authentication:
+  "All p c s eps epc sid k #i. ClientCommit(p,c,s,eps,epc,sid,k)@i ==>
+    (Ex #j. ServerCommit(p,c,s,eps,epc,sid,k)@j & #j < #i)
+    | (Ex #r. RevealSigning(s)@r & #r < #i)
+    | (Ex a #r. RevealEphemeral(a)@r & #r < #i)
+    | (Ex #r. RevealSession(sid)@r & #r < #i)"
+
+lemma client_authentication:
+  "All p c s eps epc sid k #i. ServerCommit(p,c,s,eps,epc,sid,k)@i ==>
+    (Ex #j. ClientKey(p,c,s,eps,epc,sid,k)@j & #j < #i)
+    | (Ex #r. RevealSigning(c)@r & #r < #i)
+    | (Ex a #r. RevealEphemeral(a)@r & #r < #i)
+    | (Ex #r. RevealSession(sid)@r & #r < #i)"
+
+lemma client_key_secrecy:
+  "All p c s eps epc sid k #i #j. ClientCommit(p,c,s,eps,epc,sid,k)@i & K(k)@j ==>
+    (Ex #r. RevealSigning(s)@r & #r < #i)
+    | (Ex #r. RevealSigning(c)@r & #r < #i)
+    | (Ex a #r. RevealEphemeral(a)@r)
+    | (Ex #r. RevealSession(sid)@r)"
+
+lemma client_accept_once:
+  "All p c s eps epc sid k #i #j. ClientCommit(p,c,s,eps,epc,sid,k)@i & ClientCommit(p,c,s,eps,epc,sid,k)@j ==> #i = #j"
+
+// Barrier state is linear and exclusive. Transport ordering, size/timestamp
+// and sequence guards are C obligations rather than symbolic clock assumptions.
+// Old-key control and new-key confirmation are directionally distinct.
+rule CoordinatorPrepare:
+  [ COpen(sid,k,e,c,s) ]
+  --[ Prepared(sid,advance(e),'sym') ]->
+  [ CDrain(sid,k,e,c,s,'sym'),
+    Out(senc(<'prepare',advance(e),'sym'>,kd(k,'c2s'))) ]
+
+rule ResponderDrain:
+  [ SOpen(sid,k,e,c,s), In(senc(<'prepare',advance(e),kind>,kd(k,'c2s'))) ]
+  --[ Drained(sid,advance(e),kind) ]->
+  [ SExchange(sid,k,e,c,s,kind),
+    Out(senc(<'drained',advance(e),kind>,kd(k,'s2c'))) ]
+
+rule SymmetricExchange:
+  let nk = rekey(seed(k),~tok)
+  in
+  [ CDrain(sid,k,e,c,s,'sym'), In(senc(<'drained',advance(e),'sym'>,kd(k,'s2c'))), Fr(~tok) ]
+  --[ CandidateC(sid,advance(e),nk,'sym') ]->
+  [ CAck(sid,nk,e,c,s,'sym'),
+    Out(senc(<'symmetric',advance(e),~tok>,kd(k,'c2s'))),
+    Out(senc(<'confirm',advance(e),'sym'>,kd(nk,'c2s'))) ]
+
+rule SymmetricInstall:
+  let nk = rekey(seed(k),tok)
+  in
+  [ SExchange(sid,k,e,c,s,'sym'), In(senc(<'symmetric',advance(e),tok>,kd(k,'c2s'))) ]
+  --[ CandidateS(sid,advance(e),nk,'sym') ]->
+  [ SConfirmNew(sid,nk,e,c,s,'sym') ]
+
+rule ResponderConfirmNew:
+  [ SConfirmNew(sid,nk,e,c,s,kind), In(senc(<'confirm',advance(e),kind>,kd(nk,'c2s'))) ]
+  --[ EpochS(sid,advance(e),nk,kind) ]->
+  [ SOpen(sid,nk,advance(e),c,s), !Session(sid,nk),
+    Out(senc(<'confirmed',advance(e),kind>,kd(nk,'s2c'))) ]
+
+rule CoordinatorConfirmNew:
+  [ CAck(sid,nk,e,c,s,kind), In(senc(<'confirmed',advance(e),kind>,kd(nk,'s2c'))) ]
+  --[ EpochC(sid,advance(e),nk,kind) ]->
+  [ COpen(sid,nk,advance(e),c,s), !Session(sid,nk) ]
+
+// Interruption is modeled as destruction of one exclusive local state.
+rule CoordinatorAbort:
+  [ CDrain(sid,k,e,c,s,kind) ] --[ AbortedC(sid,advance(e)) ]-> [ ]
+rule ResponderAbort:
+  [ SExchange(sid,k,e,c,s,kind) ] --[ AbortedS(sid,advance(e)) ]-> [ ]
+
+lemma synchronized_reachable: exists-trace
+  "Ex sid e k #i #j. EpochS(sid,e,k,'sym')@i & EpochC(sid,e,k,'sym')@j & #i < #j"
+
+lemma confirmed_epoch_agreement:
+  "All sid e k kind #i. EpochC(sid,e,k,kind)@i ==>
+    (Ex #j. EpochS(sid,e,k,kind)@j & #j < #i)
+    | (Ex #r. RevealSession(sid)@r & #r < #i)
+    | (Ex a #r. RevealSigning(a)@r & #r < #i)
+    | (Ex a #r. RevealEphemeral(a)@r & #r < #i)"
+
+lemma confirmed_epoch_once:
+  "All sid e k1 k2 kind1 kind2 #i #j. EpochC(sid,e,k1,kind1)@i & EpochC(sid,e,k2,kind2)@j ==> #i = #j"
+
+lemma directional_separation:
+  "All sid e k kind #i. EpochC(sid,e,k,kind)@i ==> not (kd(k,'c2s') = kd(k,'s2c'))"
+
+// Duplex asymmetric request: fresh signed KEM public key, encrypted and
+// authenticated under old keys; response carries signed KEM ciphertext.
+// The C fragmented profile authenticates each fragment before reassembly;
+// this symbolic rule abstracts successful canonical reassembly only.
+rule CoordinatorPrepareAsymmetric:
+  [ COpen(sid,k,e,c,s) ]
+  --[ Prepared(sid,advance(e),'asym') ]->
+  [ CDrain(sid,k,e,c,s,'asym'),
+    Out(senc(<'prepare',advance(e),'asym'>,kd(k,'c2s'))) ]
+
+rule AsymmetricOffer:
+  [ CDrain(sid,k,e,c,s,'asym'), !Cred(c,csk),
+    In(senc(<'drained',advance(e),'asym'>,kd(k,'s2c'))), Fr(~ers) ]
+  --> [ CAsym(sid,k,e,c,s,~ers), !Ephemeral(pk(~ers),~ers),
+    Out(senc(<'asymmetric_request',advance(e),pk(~ers),sign(h(pk(~ers)),csk)>,kd(k,'c2s'))) ]
+
+rule AsymmetricResponse:
+  let ct = aenc(~z,epk)
+      nk = rekey(seed(k),~z)
+  in
+  [ SExchange(sid,k,e,c,s,'asym'), !Cred(c,csk), !Cred(s,ssk),
+    In(senc(<'asymmetric_request',advance(e),epk,sign(h(epk),csk)>,kd(k,'c2s'))), Fr(~z) ]
+  --[ CandidateS(sid,advance(e),nk,'asym') ]->
+  [ SConfirmNew(sid,nk,e,c,s,'asym'),
+    Out(senc(<'asymmetric_response',advance(e),ct,sign(h(ct),ssk)>,kd(k,'s2c'))) ]
+
+rule AsymmetricInstall:
+  let ct = aenc(z,pk(ers))
+      nk = rekey(seed(k),z)
+  in
+  [ CAsym(sid,k,e,c,s,ers), !Cred(s,ssk),
+    In(senc(<'asymmetric_response',advance(e),ct,sign(h(ct),ssk)>,kd(k,'s2c'))) ]
+  --[ CandidateC(sid,advance(e),nk,'asym') ]->
+  [ CAck(sid,nk,e,c,s,'asym'), Out(senc(<'confirm',advance(e),'asym'>,kd(nk,'c2s'))) ]
+
+lemma asymmetric_reachable: exists-trace
+  "Ex sid e k #i #j. EpochS(sid,e,k,'asym')@i & EpochC(sid,e,k,'asym')@j & #i < #j"
+
+end
