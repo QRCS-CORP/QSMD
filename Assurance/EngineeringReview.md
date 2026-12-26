@@ -24,3 +24,11 @@ Public distribution remains research/evaluation source. No new private product c
 ## Disposition
 
 Integrated native qualification evidence accepted within its recorded scope. This review reconciles current source and documentation, not a completed commercial SDK release. Detailed residual findings are tracked in the protocol assurance campaign.
+
+## QPA-QSMP-FINAL — coordinated native engineering reconciliation
+
+Review date: 2026-12-25. Inspected main revision: `62459bc05b3085174bbecea5962bf770b8294802`. The native hosted qualification revision is `473452cec0db467c5619ed6dd235a7bcaa55bd4d`. The recorded Linux job log reports 10/10 named groups passed; the four Windows job logs report 16/16 CTest executions passed (12 distinct synchronized profiles and four legacy executions). Each execution is retained in its original scope. The three regular cross-platform Build jobs are compilation checks, not additional test executions. The recorded six residual assurance jobs completed at `f2bfb1b519bd6e35750710903b452028c103f070`. Later changes to supplemental analytical and residual harness files are tracked under the separate assurance campaign; no execution is attributed to those changed harnesses.
+
+Current edition-pair comparison: 13/13 native C/header files and 11/11 corresponding common test-directory files match by Git blob identity (including the two test documentation files). The common native source, native regression inputs and normal build workflows match the recorded native qualification revision.
+
+The earlier package manifest is retained as staging provenance, not a current release inventory. Native engineering reconciliation is complete within the existing verified execution scope. No production source, native test, build configuration or license is changed by this record. Supplemental protocol-assurance acceptance remains a separate campaign. No new regression job is required for this documentation update.
