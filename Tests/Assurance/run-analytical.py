@@ -177,7 +177,8 @@ def main():
         elif args.mode == "binary":
             require("binsec-version", ["opam", "exec", "--", "binsec", "-version"])
             flags = ["-m32", "-O2", "-fno-pie", "-no-pie", "-fno-stack-protector", "-fno-builtin",
-                     "-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections"]
+                     "-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections",
+                     "-mstringop-strategy=rep_4byte"]
             # Fixed public-length loops and state initialization exceed BINSEC's default depth.
             depth_limit = 100000
             binary_results = []
@@ -191,6 +192,15 @@ def main():
                 if "ELF32" not in hdr or "Intel 80386" not in hdr:
                     raise RuntimeError("Unexpected relational binary architecture")
                 require("binary-" + role + "-symbols", ["nm", "-S", binary])
+                # We begin at main, not at the dynamic runtime entry point. Reject
+                # unexpected unresolved helpers rather than entering a PLT symbolically.
+                imports = require("binary-" + role + "-imports", ["nm", "-u", binary])
+                allowed_startup = {"__libc_start_main", "__gmon_start__"}
+                undefined = {name.split("@", 1)[0] for name in
+                             re.findall(r"(?m)^[ \t]*[UwWvV][ \t]+(\S+)[ \t]*$", imports)}
+                unexpected = sorted(undefined - allowed_startup)
+                if unexpected:
+                    raise RuntimeError("Unexpected dynamic imports in BINSEC probe: " + ", ".join(unexpected))
                 require("binary-" + role + "-disassembly", ["objdump", "-d", binary])
                 require("binary-" + role + "-runtime", [binary])
                 rc, log_path = run("binary-" + role + "-relational", ["opam", "exec", "--", "binsec", "-sse",
