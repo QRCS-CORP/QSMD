@@ -75,9 +75,14 @@ int main(void)
 	qsmd_connection_state connection = { 0U };
 	uint8_t token[QSMD_RTOK_SIZE] = { 0U };
 
+	/* Materialize the fixed public endpoint role in both optimized binaries. */
 #if defined(QSMP_BINARY_RESPONDER)
-	connection.receiver = true;
+	volatile bool receiver = true;
+#else
+	volatile bool receiver = false;
 #endif
+
+	connection.receiver = receiver;
 	for (size_t i = 0U; i < sizeof(token); ++i)
 	{
 		token[i] = qsmp_probe_token[i];
