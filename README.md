@@ -32,10 +32,10 @@
 
 > **Public proof of concept · Native C library and tests**  
 > [Implementation Assurance](Assurance/README.md) · [Protocol test runner](Tests/README.md) · [Specification](docs/pdf/qsmp_specification.pdf) · [Doxygen](docs/index.html)  
-> The Assurance catalogue contains source-matched Linux execution logs, manifests and open design/platform qualification gates. The commercial QSMDE SDK adds supported interfaces, examples, wrappers and commercial distribution rights; the core algorithm and native test sources are shared.
+> The Assurance catalogue contains source-matched Linux execution logs, manifests and open design/platform qualification gates. The corresponding private QSMDE SDK development project shares the native protocol core; its stable SDK interface, language wrappers and distribution package are separate development deliverables.
 
 
-> **Shared protocol source and native tests.** `Source/QSMD/` and `Tests/` match the QSMDE development core; FrodoKEM-SHAKE and HQC are included in both editions. [Assurance](Assurance/README.md) records fresh test receipts and independent release gates. The SDK adds commercial integration facilities, not a secret algorithm list.
+> **Shared protocol source and native tests.** The native protocol source and common test harnesses are shared with the QSMDE development project; FrodoKEM-SHAKE and HQC are included in both editions. [Assurance](Assurance/README.md) records fresh test receipts and independent release gates. The commercial SDK is intended to add integration facilities, not a separate algorithm list.
 
 ## Current qualified scope
 
@@ -258,7 +258,7 @@ The current test entry point is [Tests/README.md](Tests/README.md). Run tests ag
 
 ### macOS / Linux (native source and historical IDE projects)
 
-The source is portable C, and the current reproducer uses GCC/Clang on Linux with an explicitly constructed QSC static dependency. Some historical IDE metadata and CMake targets can still reference removed public demonstration projects; reconcile those build inventories before relying on a clean checkout for automated platform builds.
+The source is portable C, and the current reproducer uses GCC/Clang on Linux with an explicitly constructed QSC static dependency. Use the repository-root CMake build and native test guide for current evaluation. Historical IDE project metadata is not a current qualification entry point.
 
 The current Linux qualification commands and supported flags are documented in [Tests/README.md](Tests/README.md). macOS and ARM qualification require distinct execution evidence. The compiler flags below are a reference for deliberate ISA-specific builds, not a recommendation to enable every instruction set on every host.
 
@@ -301,9 +301,9 @@ The current Linux qualification commands and supported flags are documented in [
 
 ## Native regression tests and engineering Assurance
 
-The library and complete `Tests/` tree are **source-identical** to QSMDE. Tests in the public edition cover the same legacy, synchronized and extended Frodo/HQC paths. Historical SDK-candidate test records retain their original provenance; fresh public-source executions appear separately in [Assurance/SHARED-CORE.md](Assurance/SHARED-CORE.md).
+The 13 native C/header files and ten common native test/build files match the corresponding development edition; this public repository also contains supplemental protocol assurance harnesses. Tests in the public edition cover the same legacy, synchronized and extended Frodo/HQC paths. Historical SDK-candidate test records retain their original provenance; fresh public-source executions appear separately in [Assurance/SHARED-CORE.md](Assurance/SHARED-CORE.md).
 
-**QSMD is the public research and proof-of-concept protocol implementation**, separate from the [QSMDE commercial SDK](https://github.com/QRCS-CORP/QSMDE). The **same 12 FrodoKEM-SHAKE/HQC profiles** are available in this public implementation and the QSMDE protocol library. Commercial SDK value is in its integration surface and licensed distribution, not exclusive cipher implementations.
+**QSMD is the public research and proof-of-concept protocol implementation**, separate from the [QSMDE commercial SDK](https://github.com/QRCS-CORP/QSMDE). The **same 12 FrodoKEM-SHAKE/HQC profiles** are available in this public implementation and the QSMDE protocol library. The planned commercial SDK integration surface and distribution are distinct from the public protocol core.
 
 The opt-in `QSMD_RATCHET_SYNC_INTEGRATION` configuration provides a native synchronized connection owner for authenticated ratchet transitions. It preserves the established authentication and KDF constructions while coordinating the old-key drain boundary and confirming possession of the new traffic keys. Duplex supports both symmetric and asymmetric synchronized rekeys, including authenticated control fragmentation for supported oversized McEliece key records. Revised wire identifiers and compatibility must be configured consistently on both peers; the former interactive console projects are not part of this public repository.
 
@@ -344,6 +344,10 @@ QSMP DUPLEX depends on the [QSC Cryptographic Library](https://github.com/QRCS-C
 | [QSTP](https://github.com/QRCS-CORP/QSTP) | Root-anchored tunneling protocol with certificate-based server identity |
 
 ---
+
+## Engineering review
+
+See the [integrated engineering review](Assurance/EngineeringReview.md) for verified native qualification and the current distribution scope.
 
 ## License
 
