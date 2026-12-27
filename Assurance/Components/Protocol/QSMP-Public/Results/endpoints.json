@@ -1,0 +1,127 @@
+{
+  "schema": "1.1",
+  "product": "QSMD",
+  "source_commit": "c9d4e4b4d10463b73d9a5be9cff21d60efe12559",
+  "core_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+  "provenance": {
+    "frozen_commit": "a43cb48ec600b6c0db5a5509271b7872aa8a3c5d",
+    "run_commit": "481f3537b66035bd786231e0aa249ed7e915f95d",
+    "workflow": ".github/workflows/qsmp-public-execute-01.yml",
+    "workflow_sha256": "4f5934a4ded6bc121bc765f34655ce13392f31d01f31795f7874ab45a1d4da4a",
+    "manifest_sha256": "ca8d55ffbc54f02362d0c79ffba4b4e97bdacd28aae1fc5c12e8893f360ad68e",
+    "deviation": "A branch push replaced the planned tag. Job definitions and protected inputs matched. Acceptance of the launch change remains open.",
+    "waiver": false
+  },
+  "run": 52145247728,
+  "receipt": {
+    "job_id": 161243263951,
+    "id": "QSMD-PUBLIC-ENDPOINTS",
+    "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52145247728/job/161243263951",
+    "conclusion": "success",
+    "log_sha256": "a2251340c0b79d434df0d0362847883a2f1355168e11d4d5f5f255d1cb577fe3",
+    "started": "2026-12-27T17:29:28Z",
+    "completed": "2026-12-27T17:31:49Z",
+    "artifact": 17990805378,
+    "artifact_name": "QSMD-endpoints-52145247728-1",
+    "bytes": 161928,
+    "sha256": "7815874b8f490507de977324207e4e42ff93599708d76f7c4555c31a2ba9df98",
+    "member_checksums": 194,
+    "image": "20261129.29.1",
+    "receipt_status": "pass",
+    "groups": [
+      "Connection admission allocation",
+      "Handshake admission allocation",
+      "IPv4 recovery and authenticated transition",
+      "IPv6 fresh session and authenticated transition",
+      "Partial header EOF",
+      "Partial header deadline"
+    ],
+    "verified_role_checks": [
+      6,
+      4
+    ],
+    "distinct_groups": 6,
+    "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "target": "Target: x86_64-pc-linux-gnu",
+    "qsc": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "binary_sha256": "d9a12b43970b2ce2c8dc868d8e0b4a4f0c8e541f08ffdcb702091edd0e37c390",
+    "diagnostics": "No address, undefined behavior or leak diagnostics in the recorded workload.",
+    "disposition": "scoped_accepted",
+    "scope": "Two Linux processes from one implementation on IPv4 and IPv6 loopback. Each role handled allocation failures, recovered on fresh connections and exchanged authenticated data across one symmetric epoch. Only the initiator ran the two partial-header cases.",
+    "profile_custody": {
+      "merge_inputs": [
+        "work-public/role-0-3148.profraw",
+        "work-public/role-1-3149.profraw"
+      ],
+      "raw_files_retained": false,
+      "retained": [
+        "endpoints.profdata",
+        "coverage.json",
+        "commands.jsonl"
+      ],
+      "basis": "The runner required both raw inputs and recorded their merge. The frozen upload list retains the merged profile and export. The transient per-role inputs cannot be independently reprocessed."
+    }
+  },
+  "llvm": {
+    "lines": {
+      "covered": 1520,
+      "count": 3947,
+      "percent": 38.51026095768938
+    },
+    "branches": {
+      "covered": 409,
+      "count": 1316,
+      "percent": 31.0790273556231
+    }
+  },
+  "common_c_mappings": {
+    "mapping_set_sha256": "823b4770bac87e3a931d41f43da569bc1b534bf314849d1d7fee1e4976114f35",
+    "matched_functions": 95,
+    "repair_only_mappings": 2,
+    "endpoint_only_mappings": 0,
+    "primary_branch_outcomes": 1298,
+    "observed": 463,
+    "unobserved": 835,
+    "by_file": {
+      "client.c": {
+        "matched_functions": 40,
+        "unobserved": 455,
+        "endpoint_only": 235
+      },
+      "kex.c": {
+        "matched_functions": 12,
+        "endpoint_only": 107,
+        "unobserved": 113
+      },
+      "logger.c": {
+        "matched_functions": 13,
+        "unobserved": 25,
+        "prior_only": 31
+      },
+      "qsmd.c": {
+        "matched_functions": 30,
+        "unobserved": 242,
+        "endpoint_only": 37,
+        "prior_only": 33,
+        "both": 20
+      }
+    },
+    "remaining": {
+      "function_not_entered": {
+        "count": 410,
+        "sha256": "41368e5ebcd40ad38a248d5296d60b3d708777f70feb635f78c9d6793626c4d2"
+      },
+      "partial_decision": {
+        "count": 359,
+        "sha256": "cf6d574ec8bdb83420416affc8d4974e5284fe101a8c4b9308eb0f74e5656d5b"
+      },
+      "decision_not_reached": {
+        "count": 66,
+        "sha256": "4484dec40115e5b6bd6c61a25b4705674083c01267af64f950b6cc83358cece0"
+      }
+    },
+    "approved_exclusions": 0
+  },
+  "method": "Only the repair_endpoints intersection of identical C mappings. For each missing primary-file branch outcome classify the other side observed, neither side observed in an entered function, or function never entered. All remain charged to their original reports. These classes are observation states, not impossibility findings.",
+  "full_acceptance": "blocked"
+}
