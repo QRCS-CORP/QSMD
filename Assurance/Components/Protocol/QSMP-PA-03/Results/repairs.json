@@ -1,0 +1,146 @@
+{
+  "repo": "QSMD",
+  "branch": "assurance/qsmp-pa03-run-01",
+  "revision": "e14c0c3b5f676a588267584c26ade58f26f740cc",
+  "run_id": 52055006802,
+  "attempt": 1,
+  "job_id": 160954653164,
+  "job": "repairs",
+  "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52055006802/job/160954653164",
+  "workflow": ".github/workflows/qsmp-pa02-repairs.yml",
+  "event": "push",
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-27T04:10:45Z",
+  "completed": "2026-12-27T04:12:39Z",
+  "conclusion": "success",
+  "steps": [
+    [
+      "Set up job",
+      "success"
+    ],
+    [
+      "Run actions/checkout@v4",
+      "success"
+    ],
+    [
+      "Run actions/checkout@v4",
+      "success"
+    ],
+    [
+      "Verify pinned inputs",
+      "success"
+    ],
+    [
+      "Auxiliary regression and separate LLVM coverage",
+      "success"
+    ],
+    [
+      "Check the revised packet contract",
+      "success"
+    ],
+    [
+      "Inventory evidence",
+      "success"
+    ],
+    [
+      "Run actions/upload-artifact@v4",
+      "success"
+    ],
+    [
+      "Post Run actions/checkout@v4",
+      "success"
+    ],
+    [
+      "Post Run actions/checkout@v4",
+      "success"
+    ],
+    [
+      "Complete job",
+      "success"
+    ]
+  ],
+  "artifacts": [
+    {
+      "id": 17954152555,
+      "name": "QSMD-repairs-52055006802-1",
+      "bytes": 143416,
+      "digest": "sha256:ac9837be5b692da555052b3b5da47f48605f6ddeab1d1f61077f94e1e3bfab12",
+      "member": "QSMD-17954152555.zip",
+      "expires_at": "2027-03-27T04:10:43Z",
+      "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52055006802/artifacts/17954152555"
+    }
+  ],
+  "verification": {
+    "source": "41d7d2c757ccf03f6c6fa71e145f3450ff6b9417",
+    "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "frozen_workflow": "96e95ecd9426b00fefc650fa67fe194a328b0c08",
+    "job_unchanged": true,
+    "member_checksums": 13,
+    "auxiliary_groups": [
+      "Header acceptance and negative field paths",
+      "Exhausted header receive counter",
+      "Raw stream exact-extent and zeroization",
+      "Diagnostic lookup bounds",
+      "Logger lifecycle, retained output and disable",
+      "Invalid logger write status and file preservation"
+    ],
+    "diagnostics": "No ASan, LSan or UBSan diagnostics in the fixture log.",
+    "coverage_scope": "Single auxiliary run on the repair revision. Do not combine with the earlier baseline.",
+    "coverage_units": [
+      "client.c",
+      "kex.c",
+      "logger.c",
+      "qsmd.c"
+    ],
+    "coverage": {
+      "lines": {
+        "count": 3966,
+        "covered": 333,
+        "percent": 8.396369137670197
+      },
+      "branches": {
+        "count": 1324,
+        "covered": 84,
+        "percent": 6.3444108761329305
+      },
+      "functions": {
+        "count": 97,
+        "covered": 22,
+        "percent": 22.68041237113402
+      }
+    },
+    "packet_contract_ids": [
+      "BMC-TIME-VALID",
+      "BMC-KEX-HEADER-ACCEPT",
+      "BMC-KEX-RXSEQ-UPDATE"
+    ],
+    "cbmc": "6.6.0",
+    "packet_result": "VERIFICATION SUCCESSFUL",
+    "unwind": 5,
+    "unwinding_assertions": true,
+    "compiler": [
+      "Ubuntu clang version 18.1.3 (1ubuntu1)"
+    ],
+    "workflow_sha256": "8befa070b8277ecf348e70a0d74604770205a3594cb8c01241d49974a444ad33",
+    "job_log_sha256": "23a9212fbf208bd38d8b18596abef6c9101b14286a1dc72bc267c08be34bc097",
+    "assertion_map": {
+      "BMC-TIME-VALID": "main.assertion.1",
+      "BMC-KEX-HEADER-ACCEPT": "main.assertion.2",
+      "BMC-KEX-RXSEQ-UPDATE": "main.assertion.3"
+    },
+    "cbmc_generated_properties": 986,
+    "cbmc_failed": 0,
+    "image": "ubuntu-24.04 20261129.29.1",
+    "target": "x86_64-pc-linux-gnu",
+    "instrumentation": [
+      "ASan",
+      "UBSan",
+      "LSan",
+      "LLVM coverage"
+    ],
+    "scope": "Only the named groups and bounded packet checks on the recorded candidate. Raw coverage is fixture-specific.",
+    "trigger": "Only the push filter changed on the execution branch. Both job definitions match the frozen workflow."
+  }
+}
