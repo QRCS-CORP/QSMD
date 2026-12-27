@@ -382,13 +382,13 @@
     "branches": 90
   },
   "blockers": [
-    "Reconcile source review, property mapping, applicable PA-00 controls and outstanding design decisions before freezing the execution manifest.",
+    "Full assurance remains subject to comprehensive source and design review, applicable shared controls and formal correspondence. The repair scope below is fixed.",
     "Resolve measured coverage against the 95% line and 90% branch criteria with documented feasibility decisions.",
     "Distinguish analytical preflight from required full evidence and formal correspondence.",
     "The revised packet assertions and supplemental repair groups have no hosted result."
   ],
   "prior_stage_note": "The earlier PA-01 sign-off was not available in the recovered register. This record reconciles existing PA-02 evidence only.",
-  "execution_manifest_frozen": false,
+  "execution_manifest_frozen": true,
   "new_dispatches": 0,
   "acceptance": {
     "disposition": "pending",
@@ -399,10 +399,60 @@
     "clang_occurrences": 20,
     "distinct_initializations": 5,
     "disposition": "The initial values are overwritten before use. Retain R36 for maintainability review.",
-    "codeql_sarif_results": 0
+    "codeql_sarif_results": 0,
+    "binary_preflight_retry": {
+      "run_id": 52052633480,
+      "job_id": 160947046165,
+      "artifact_id": 17952998710,
+      "archive_sha256": "bf8a6d3e7af8e750e98393e6ee2833617a7934ff76cad87ddc2047f17fd6e717",
+      "role_results": {
+        "coordinator": {
+          "status": "secure",
+          "binary_sha256": "6634b68d4e5e84d44c006b29bc05dd8beeb7769e84a22f8282113e73c8c00408",
+          "identical_to_prior_binary": true,
+          "control_flow_passed_total": [
+            4903,
+            4903
+          ],
+          "memory_access_passed_total": [
+            7349,
+            7349
+          ],
+          "total paths": 1,
+          "completed/cut paths": 1,
+          "pending paths": 0,
+          "discontinued paths": 0,
+          "failed assertions": 0,
+          "max path depth": 11660
+        },
+        "responder": {
+          "status": "secure",
+          "binary_sha256": "9b55e0576010049ab3fc86410dd915f7f03e350e71ec63a833433f3383f9df1c",
+          "identical_to_prior_binary": true,
+          "control_flow_passed_total": [
+            4903,
+            4903
+          ],
+          "memory_access_passed_total": [
+            7349,
+            7349
+          ],
+          "total paths": 1,
+          "completed/cut paths": 1,
+          "pending paths": 0,
+          "discontinued paths": 0,
+          "failed assertions": 0,
+          "max path depth": 11659
+        }
+      },
+      "basis": "ELF32 i386, BINSEC 0.11.3. The entry model sets DF to zero. The two original secret regions remain symbolic. The result covers the compiled fixture with its recorded boundary summaries only.",
+      "supersedes_job": 160887676115,
+      "execution": "pass",
+      "disposition": "scoped_accepted"
+    }
   },
   "execution_manifest": {
-    "scope": "Fixed repair subset only. The PA-03 gate remains open for review. No previous job is selected for replay.",
+    "scope": "One public repair job, limited to the two listed steps on the pinned candidate. Execution requires separate authorization. All completed work stays excluded.",
     "dispatch_authorized": false,
     "job_id": "QSMD-PA02-REPAIRS",
     "workflow_revision": "96e95ecd9426b00fefc650fa67fe194a328b0c08",
@@ -473,6 +523,35 @@
       "evidence/cbmc/",
       "evidence/SHA256SUMS"
     ],
-    "retention": "Preserve logs on failure. Confirm each step, run identity and archive digest before accepting any evidence."
+    "retention": "Preserve logs on failure. Confirm each step, run identity and archive digest before accepting any evidence.",
+    "frozen": true,
+    "status": "planned",
+    "frozen_on": "2026-12-26",
+    "workflow_blob": "2688c24082c5c78d70c1129a3b57c735c0f2e8b0",
+    "source_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+    "job_key": "repairs",
+    "run_id": null,
+    "actual_job_id": null,
+    "execution_status": "not_run",
+    "retention_status": "pending",
+    "artifact_name": "QSMD-repairs-<run_id>-<run_attempt>",
+    "inputs": {
+      "Tests/Assurance/auxiliary-security.c": "d973a309b4e4f9ad99876a3972d7b0bac1b2812e",
+      "Tests/Assurance/packet-bmc.c": "c33bb3a8e20dfa023a23754df2a5225ba11d9bcc",
+      "Tests/Assurance/run-analytical.py": "34b5923496a353612c2854573ac147991c18a9e4",
+      "Tests/qsc-source-list.txt": "16508cbaa0d5942fc99529e621b7bc53fc09fe98"
+    },
+    "dependencies": [
+      "PA-03 dispatch authorization",
+      "Available GitHub-hosted Ubuntu runner",
+      "Pinned candidate and QSC checkout identities",
+      "Clang and LLVM 18, CBMC 6.6.0 with package digest enforced by workflow"
+    ],
+    "receipt_rule": "Record actual tag target, candidate, QSC, workflow run, attempt, job and artifact digest. Check every named group, instrumented diagnostics and all three packet assertions independently. Reject incomplete evidence. The LLVM export is specific to this candidate.",
+    "reuse_boundary": "Do not repeat earlier native, analytical or primitive jobs. The new candidate changes logger return handling and rejects exhausted receive counters. The existing packet proof has a narrower domain. The exact-extent round trip establishes no arbitrary-buffer safety claim."
+  },
+  "manifest_integrity": {
+    "encoding": "SHA-256 of compact sorted-key UTF-8 JSON for /execution_manifest, no final newline",
+    "sha256": "bd663f6daa00dae53456be4601e1323b974ca647d917af1e3844e6d729810103"
   }
 }
