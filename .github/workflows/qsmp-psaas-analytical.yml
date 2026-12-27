@@ -7,6 +7,10 @@ on:
         description: "Limited integration preflight (required before full analytical dispatch)"
         type: boolean
         default: true
+      binary_only:
+        description: "Run only the binary control (both endpoint roles)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        control: [fault-state, cbmc, timing, binary, formal]
+        control: ${{ fromJSON(inputs.binary_only && '["binary"]' || '["fault-state","cbmc","timing","binary","formal"]') }}
     steps:
       - name: Checkout reviewed protocol and additive harnesses
         uses: actions/checkout@v4
@@ -72,6 +76,9 @@ jobs:
           opam exec -- binsec -version | tee build/analytical/binsec-version.txt
           opam list --installed > build/analytical/binsec-dependencies.txt
           z3 --version > build/analytical/z3-version.txt
+          # Analysis starts at main, where the i386 System V ABI requires DF=0.
+          cp Tests/Assurance/ratchet-checkct.cfg build/analytical/ratchet-checkct.cfg
+          cat build/analytical/ratchet-checkct.cfg
       - name: Install exact previously exercised Tamarin release
         if: matrix.control == 'formal'
         run: |
