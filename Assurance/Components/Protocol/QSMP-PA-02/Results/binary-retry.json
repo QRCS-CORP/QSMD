@@ -1,0 +1,27 @@
+{
+  "job_id": 160947046165,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-27T03:47:18Z",
+  "completed": "2026-12-27T03:51:29Z",
+  "artifact": {
+    "name": "qsmp-analytical-binary-52052633480-1",
+    "id": 17952998710,
+    "digest": "sha256:bf8a6d3e7af8e750e98393e6ee2833617a7934ff76cad87ddc2047f17fd6e717",
+    "bytes": 29188,
+    "expires_at": "2027-01-26T03:51:25Z",
+    "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52052633480/artifacts/17952998710"
+  },
+  "report": "binary/results.json",
+  "environment_file": "environment.txt",
+  "command_count": 17,
+  "exit_counts": {
+    "0": 17
+  },
+  "reported_status": "limited-smoke",
+  "report_sha256": "304f7310a6b499e050a4dd102ba995c3d3fd3f9e46b911a26c10f6ad5f23aba3",
+  "environment_sha256": "8b1bbf9a108b81e13966364d1741b360ecdba152904232a1a096f0d6a5a3881a",
+  "scope": "Limited integration preflight only.",
+  "disposition_note": "The isolated retry completed. Keep the earlier timeout for provenance. No other control ran."
+}

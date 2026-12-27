@@ -145,7 +145,7 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "Job 160947046165 completed the isolated preflight. Full analytical acceptance remains open."
     },
     {
       "id": "QSMD-bounded",
@@ -184,6 +184,19 @@
       "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
       "scope": "analytical_preflight",
       "archive": "QSMP_PA02_Analytical_Preflight_2026-12-26.zip"
+    },
+    {
+      "run_id": 52052633480,
+      "attempt": 1,
+      "revision": "8abf2a3936682a06a9995b1801d239935106a994",
+      "workflow": ".github/workflows/qsmp-psaas-analytical.yml",
+      "workflow_blob": "109921eadfc8385e0d51772ed856f5b4ba270e02",
+      "conclusion": "success",
+      "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52052633480",
+      "source_matches": true,
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "scope": "analytical_preflight_retry",
+      "archive": "qsmp-analytical-binary-52052633480-1.zip"
     }
   ],
   "jobs": [
@@ -295,7 +308,7 @@
         "QSMD-binary"
       ],
       "execution": "fail",
-      "disposition": "pending",
+      "disposition": "superseded_timeout",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/binary.json"
     },
@@ -340,14 +353,30 @@
       "disposition": "pending",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/formal.json"
+    },
+    {
+      "id": "QSMD-binary-retry",
+      "run_id": 52052633480,
+      "job_id": 160947046165,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52052633480/job/160947046165",
+      "control": "binary",
+      "property_ids": [
+        "QSMD-binary"
+      ],
+      "execution": "pass",
+      "disposition": "limited_preflight_only",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/binary-retry.json",
+      "supersedes_job_id": 160887676115
     }
   ],
   "retained_archive_sha256": {
     "QSMP_PA02_Native_Evidence_2026-12-25.zip": "c6b56ce0a9ccfc005133e5f91b78157f9629ee864164354d970efa4d311921e1",
-    "QSMP_PA02_Analytical_Preflight_2026-12-26.zip": "4e22dfb146ae212ca95c1aee2b4803d85514230558ecf15286c6d38e76490abe"
+    "QSMP_PA02_Analytical_Preflight_2026-12-26.zip": "4e22dfb146ae212ca95c1aee2b4803d85514230558ecf15286c6d38e76490abe",
+    "qsmp-analytical-binary-52052633480-1.zip": "bf8a6d3e7af8e750e98393e6ee2833617a7934ff76cad87ddc2047f17fd6e717"
   },
   "retention_note": "Original archives held by QRCS. The recorded GitHub artifact URLs have finite retention. Each member was checked against its GitHub digest and size.",
-  "reuse_decision": "Both runs have identical production source blobs and QSC pin. Preserve every unaffected execution. Assess changes before scheduling regression.",
+  "reuse_decision": "All three runs match the recorded production files and QSC revision. Count the isolated retry once for its preflight scope. Preserve both attempts. Assess changes before inheritance.",
   "coverage_targets_percent": {
     "lines": 95,
     "branches": 90
@@ -356,7 +385,6 @@
     "Reconcile source review, property mapping, applicable PA-00 controls and outstanding design decisions before freezing the execution manifest.",
     "Resolve measured coverage against the 95% line and 90% branch criteria with documented feasibility decisions.",
     "Distinguish analytical preflight from required full evidence and formal correspondence.",
-    "The public binary preflight ended incomplete. Preserve independent results and resolve this control separately.",
     "The revised packet assertions and supplemental repair groups have no hosted result."
   ],
   "prior_stage_note": "The earlier PA-01 sign-off was not available in the recovered register. This record reconciles existing PA-02 evidence only.",
