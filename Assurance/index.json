@@ -34,6 +34,14 @@
         "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/linux-gcc-x64.log"
       ],
       "limitation": "in-memory Windows and representative Linux only"
+    },
+    {
+      "id": "QSMP-PA-02",
+      "status": "evidence_reconciled_review_open",
+      "scope": "Public native qualification and analytical preflight",
+      "evidence_paths": [
+        "Assurance/campaign.json"
+      ]
     }
   ],
   "publication_state": "GitHub Windows native/Linux scalar representative CI passed on qualification branch; public research edition, no certification",
@@ -74,5 +82,6 @@
         "failed_or_incomplete": 0
       }
     ]
-  }
+  },
+  "campaign_register": "Assurance/campaign.json"
 }

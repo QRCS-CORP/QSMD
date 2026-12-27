@@ -1,0 +1,368 @@
+{
+  "schema_version": "1.1",
+  "campaign_id": "QSMP-PA",
+  "product": "QSMD",
+  "scope": "Public proof of concept. Hosted evidence reconciliation for PA-02.",
+  "stage": "PA-02",
+  "stage_status": {
+    "PA-01": null,
+    "PA-02": "blocked",
+    "PA-03": "not_started",
+    "PA-04": "not_started",
+    "PA-05": "not_started"
+  },
+  "baseline": {
+    "repository": "QRCS-CORP/QSMD",
+    "public_commit": "14ed68ca7f8ac25a3d867620bff9494cad288b25",
+    "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "source_git_blobs": {
+      "Source/QSMD/QSMD.vcxproj": "1c74682fc6898f56cb0b33db49884591f39f45d4",
+      "Source/QSMD/QSMD.vcxproj.filters": "cc43dcaf8450a9c68c50e7e9436ef3a4d5359d9a",
+      "Source/QSMD/client.c": "32d56fb782a1361177ae7668b285d00a37538b1d",
+      "Source/QSMD/client.h": "4089d1a1f7621c13819d9da770597805a98c88b4",
+      "Source/QSMD/doxymain.h": "f607243de77ed0f2735b0988c24fef60fe14804d",
+      "Source/QSMD/kex.c": "002d81ba7dbac4b8ec7cb2531041ab552528d43e",
+      "Source/QSMD/kex.h": "efa07ba2b156c86e9a36bda59bd22d06d34f0d97",
+      "Source/QSMD/logger.c": "1fadb26d259c3047327d795cc7dd83ef2d71bf94",
+      "Source/QSMD/logger.h": "4112c508a951228e77075be71b611acf19b9a159",
+      "Source/QSMD/private_profile.h": "19c20c6db606087d4174fb46a784e1f7e631c8dc",
+      "Source/QSMD/qsmd.c": "ece6689e51ec119e1bbd68b2c81ffb61b721d68e",
+      "Source/QSMD/qsmd.h": "22b2374710820267ba399a414607113db388e45d",
+      "Source/QSMD/qsmdcommon.h": "2231215bb77964493abad7619296d0cf76e1173e",
+      "Source/QSMD/ratchet_sync.h": "78dab599fd500f4582e094ec86c7429a0c44c841",
+      "Source/QSMD/transport.h": "e139573eee28428ce0a7884d33988b20e02c8652"
+    },
+    "native_harness": {
+      "native_runner": "8618408147ae35f430fd4ee9b24f1260a581eee7",
+      "native_runner_path": "Tests/Assurance/run-residual.py",
+      "lsan_configured": true,
+      "identical_harness_files": [
+        "Tests/Assurance/packet-security.c",
+        "Tests/Assurance/parser-fuzz.c",
+        "Tests/Assurance/parser-seed.c",
+        "Tests/Assurance/run-residual.py"
+      ]
+    }
+  },
+  "repair_comparison": {
+    "branch": "assurance/qsmp-pa-02-repairs",
+    "revision": "82a08a325720018931712109764eb393bc249631",
+    "changed_production_paths": [
+      "Source/QSMD/logger.c",
+      "Source/QSMD/qsmd.c",
+      "Source/QSMD/qsmd.h"
+    ],
+    "result": "Separate revision. These receipts do not qualify changed source."
+  },
+  "register_references": {
+    "catalogue": "Assurance/index.json",
+    "claims": "Assurance/claims.json",
+    "applicability": "Assurance/applicability.json",
+    "dependencies": "Assurance/dependency-map.json",
+    "integrity": "Assurance/SHA256SUMS"
+  },
+  "properties": [
+    {
+      "id": "QSMD-memory",
+      "controls": [
+        "sanitizers"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    },
+    {
+      "id": "QSMD-concurrency",
+      "controls": [
+        "race"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    },
+    {
+      "id": "QSMD-coverage",
+      "controls": [
+        "coverage"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    },
+    {
+      "id": "QSMD-parser-fuzz",
+      "controls": [
+        "fuzz"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    },
+    {
+      "id": "QSMD-static",
+      "controls": [
+        "static",
+        "codeql"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    },
+    {
+      "id": "QSMD-fault-state",
+      "controls": [
+        "fault-state"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    },
+    {
+      "id": "QSMD-formal",
+      "controls": [
+        "formal"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    },
+    {
+      "id": "QSMD-timing",
+      "controls": [
+        "timing"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    },
+    {
+      "id": "QSMD-binary",
+      "controls": [
+        "binary"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    },
+    {
+      "id": "QSMD-bounded",
+      "controls": [
+        "cbmc"
+      ],
+      "disposition": "pending",
+      "reuse": "inherited",
+      "scope": "Recorded hosted execution only"
+    }
+  ],
+  "property_scope": "Evidence mapping for recovered controls only. Full property acceptance remains open.",
+  "runs": [
+    {
+      "run_id": 51850315646,
+      "attempt": 1,
+      "revision": "f2bfb1b519bd6e35750710903b452028c103f070",
+      "workflow": ".github/workflows/qsmp-psaas-native.yml",
+      "workflow_blob": "d540a4770b9e55344bff3ef9f214debc70339c84",
+      "conclusion": "success",
+      "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646",
+      "source_matches": true,
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "scope": "native",
+      "archive": "QSMP_PA02_Native_Evidence_2026-12-25.zip"
+    },
+    {
+      "run_id": 52034221947,
+      "attempt": 1,
+      "revision": "14ed68ca7f8ac25a3d867620bff9494cad288b25",
+      "workflow": ".github/workflows/qsmp-psaas-analytical.yml",
+      "workflow_blob": "cdbb2fcee93f651d8af453cd0384dd8348b7f516",
+      "conclusion": "failure",
+      "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947",
+      "source_matches": true,
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "scope": "analytical_preflight",
+      "archive": "QSMP_PA02_Analytical_Preflight_2026-12-26.zip"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "QSMD-codeql",
+      "run_id": 51850315646,
+      "job_id": 160301344976,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301344976",
+      "control": "codeql",
+      "property_ids": [
+        "QSMD-static"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/codeql.json"
+    },
+    {
+      "id": "QSMD-sanitizers",
+      "run_id": 51850315646,
+      "job_id": 160301345207,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345207",
+      "control": "sanitizers",
+      "property_ids": [
+        "QSMD-memory"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/sanitizers.json"
+    },
+    {
+      "id": "QSMD-coverage",
+      "run_id": 51850315646,
+      "job_id": 160301345362,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345362",
+      "control": "coverage",
+      "property_ids": [
+        "QSMD-coverage"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/coverage.json"
+    },
+    {
+      "id": "QSMD-race",
+      "run_id": 51850315646,
+      "job_id": 160301345376,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345376",
+      "control": "race",
+      "property_ids": [
+        "QSMD-concurrency"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/race.json"
+    },
+    {
+      "id": "QSMD-static",
+      "run_id": 51850315646,
+      "job_id": 160301345439,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345439",
+      "control": "static",
+      "property_ids": [
+        "QSMD-static"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/static.json"
+    },
+    {
+      "id": "QSMD-fuzz",
+      "run_id": 51850315646,
+      "job_id": 160301345492,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345492",
+      "control": "fuzz",
+      "property_ids": [
+        "QSMD-parser-fuzz"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/fuzz.json"
+    },
+    {
+      "id": "QSMD-cbmc",
+      "run_id": 52034221947,
+      "job_id": 160887675912,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887675912",
+      "control": "cbmc",
+      "property_ids": [
+        "QSMD-bounded"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/cbmc.json"
+    },
+    {
+      "id": "QSMD-binary",
+      "run_id": 52034221947,
+      "job_id": 160887676115,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887676115",
+      "control": "binary",
+      "property_ids": [
+        "QSMD-binary"
+      ],
+      "execution": "fail",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/binary.json"
+    },
+    {
+      "id": "QSMD-fault-state",
+      "run_id": 52034221947,
+      "job_id": 160887676169,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887676169",
+      "control": "fault-state",
+      "property_ids": [
+        "QSMD-fault-state"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/fault-state.json"
+    },
+    {
+      "id": "QSMD-timing",
+      "run_id": 52034221947,
+      "job_id": 160887676189,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887676189",
+      "control": "timing",
+      "property_ids": [
+        "QSMD-timing"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/timing.json"
+    },
+    {
+      "id": "QSMD-formal",
+      "run_id": 52034221947,
+      "job_id": 160887676229,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887676229",
+      "control": "formal",
+      "property_ids": [
+        "QSMD-formal"
+      ],
+      "execution": "pass",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/formal.json"
+    }
+  ],
+  "retained_archive_sha256": {
+    "QSMP_PA02_Native_Evidence_2026-12-25.zip": "c6b56ce0a9ccfc005133e5f91b78157f9629ee864164354d970efa4d311921e1",
+    "QSMP_PA02_Analytical_Preflight_2026-12-26.zip": "4e22dfb146ae212ca95c1aee2b4803d85514230558ecf15286c6d38e76490abe"
+  },
+  "retention_note": "Original archives held by QRCS. The recorded GitHub artifact URLs have finite retention. Each member was checked against its GitHub digest and size.",
+  "reuse_decision": "Both runs have identical production source blobs and QSC pin. Preserve every unaffected execution. Assess changes before scheduling regression.",
+  "coverage_targets_percent": {
+    "lines": 95,
+    "branches": 90
+  },
+  "blockers": [
+    "Review the public repair branch against the tested main revision and identify affected evidence before regression.",
+    "Reconcile source review, property mapping, applicable PA-00 controls and outstanding design decisions before freezing the execution manifest.",
+    "Review Clang diagnostics across configurations and document their dispositions.",
+    "Resolve measured coverage against the 95% line and 90% branch criteria with documented feasibility decisions.",
+    "Distinguish analytical preflight from required full evidence and formal correspondence.",
+    "The public binary preflight ended incomplete. Preserve independent results and resolve this control separately."
+  ],
+  "prior_stage_note": "The earlier PA-01 sign-off was not available in the recovered register. This record reconciles existing PA-02 evidence only.",
+  "execution_manifest_frozen": false,
+  "new_dispatches": 0,
+  "acceptance": {
+    "disposition": "pending",
+    "authority": null,
+    "date": null
+  }
+}

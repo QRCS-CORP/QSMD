@@ -1,0 +1,30 @@
+{
+  "job_id": 160887676115,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-27T00:52:29Z",
+  "completed": "2026-12-27T01:37:08Z",
+  "artifact": {
+    "name": "qsmp-analytical-binary-52034221947-1",
+    "id": 17947707149,
+    "digest": "sha256:5dccc64db79dc8a83d576b0f011ed204567d2d7ca973281f17808ae9e6539571",
+    "bytes": 28196,
+    "expires_at": "2027-01-26T01:37:06Z",
+    "member": "QSMD-qsmp-analytical-binary-52034221947-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/artifacts/17947707149"
+  },
+  "report": "binary/results.json",
+  "report_sha256": "2d6cbd2e3067126742ca79ac747b4940b90059ed8cc0b18641dc5c49cc6d62b5",
+  "reported_status": "incomplete",
+  "environment_file": "environment.txt",
+  "environment_sha256": "891588368d50fac8571486ece13d5ff79123bde040a0dab10fd14e92bb019123",
+  "command_count": 17,
+  "exit_counts": {
+    "0": 15,
+    "124": 2
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "scope": "Limited integration preflight. Full qualification remains unverified.",
+  "disposition_note": "Two commands returned 124. The preflight is incomplete. A product verdict cannot be inferred."
+}
