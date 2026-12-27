@@ -440,8 +440,15 @@ qsmd_errors qsmd_header_validate(qsmd_connection_state* cns, const qsmd_network_
 						{
 							if (cns->exflag == kexflag)
 							{
-								cns->rxseq += 1U;
-								merr = qsmd_error_none;
+								if (cns->rxseq != UINT64_MAX)
+								{
+									cns->rxseq += 1U;
+									merr = qsmd_error_none;
+								}
+								else
+								{
+									merr = qsmd_error_channel_down;
+								}
 							}
 							else
 							{
