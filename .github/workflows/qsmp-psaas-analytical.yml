@@ -30,7 +30,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Guard the exact reviewed production and historical test inputs
-        run: git diff --exit-code 473452cec0db467c5619ed6dd235a7bcaa55bd4d -- Source Tests/Harness Tests/CMakeLists.txt Tests/qsc-source-list.txt CMakeLists.txt LICENSE
+        run: git diff --exit-code f0637ef9009b4b342aa22b0792c4a98fb215b60b -- Source Tests/Harness Tests/CMakeLists.txt Tests/qsc-source-list.txt CMakeLists.txt LICENSE
       - name: Checkout exact QSC dependency
         uses: actions/checkout@v4
         with:

@@ -1,0 +1,47 @@
+{
+  "job_id": 160301345439,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-25T21:25:56Z",
+  "completed": "2026-12-25T21:26:31Z",
+  "artifact": {
+    "name": "qsmp-static-51850315646-1",
+    "id": 17874056062,
+    "digest": "sha256:b731ec88011aed3d3215b80e092c4c2bbf25c133b05af855d9e02e04f54255be",
+    "bytes": 10924,
+    "expires_at": "2027-01-24T21:26:27Z",
+    "member": "QSMD-qsmp-static-51850315646-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/artifacts/17874056062"
+  },
+  "report": "static/results.json",
+  "report_sha256": "1a9cee6068b23b20b9818bd35140411e3b3ff51bdefe36c176fedb3055e3eea7",
+  "reported_status": "diagnostics-collected",
+  "environment_file": "environment.txt",
+  "environment_sha256": "eb35a570a2dfe8f48d65855b1235c64ede581c7db503cb9a7207769dcf807f49",
+  "command_count": 19,
+  "exit_counts": {
+    "0": 19
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "warning_occurrences_by_log": {
+    "static/extended-frodo-client.log": 2,
+    "static/extended-frodo-kex.log": 1,
+    "static/extended-frodo-logger.log": 1,
+    "static/extended-frodo-qsmd.log": 1,
+    "static/extended-hqc-client.log": 2,
+    "static/extended-hqc-kex.log": 1,
+    "static/extended-hqc-logger.log": 1,
+    "static/extended-hqc-qsmd.log": 1,
+    "static/legacy-client.log": 2,
+    "static/legacy-kex.log": 1,
+    "static/legacy-logger.log": 1,
+    "static/legacy-qsmd.log": 1,
+    "static/synchronized-client.log": 2,
+    "static/synchronized-kex.log": 1,
+    "static/synchronized-logger.log": 1,
+    "static/synchronized-qsmd.log": 1
+  },
+  "total_warning_occurrences": 20,
+  "scope": "Occurrences across configurations. Deduplication and technical disposition remain separate."
+}

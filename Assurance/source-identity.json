@@ -1,0 +1,92 @@
+{
+  "product": "QSMD",
+  "source_commit": "f0637ef9009b4b342aa22b0792c4a98fb215b60b",
+  "prior_main": "8abf2a3936682a06a9995b1801d239935106a994",
+  "qualified_source": "41d7d2c757ccf03f6c6fa71e145f3450ff6b9417",
+  "source_directory": "Source/QSMD",
+  "git_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+  "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+  "changed_paths": [
+    "Source/QSMD/logger.c",
+    "Source/QSMD/qsmd.c",
+    "Source/QSMD/qsmd.h"
+  ],
+  "files": {
+    "Source/QSMD/QSMD.vcxproj": {
+      "blob": "1c74682fc6898f56cb0b33db49884591f39f45d4",
+      "sha256": "93124c60df3e974e10b09c54ed5d1ad894807d790c1be1411712b41523cabc80",
+      "bytes": 9554
+    },
+    "Source/QSMD/QSMD.vcxproj.filters": {
+      "blob": "cc43dcaf8450a9c68c50e7e9436ef3a4d5359d9a",
+      "sha256": "3a7e77b5bf25b36919d952947814cf416ee2ecb3c80261995bc0059eea513f9c",
+      "bytes": 2055
+    },
+    "Source/QSMD/client.c": {
+      "blob": "32d56fb782a1361177ae7668b285d00a37538b1d",
+      "sha256": "d62000f75910ed56d6180f97bd9c7f14c545d99ea7697edbfd0b179cfbb056d3",
+      "bytes": 102000
+    },
+    "Source/QSMD/client.h": {
+      "blob": "4089d1a1f7621c13819d9da770597805a98c88b4",
+      "sha256": "3b9e7631f81a84f771eb1455cf863e091c03f6e1573ddf4e85591c58dc71c147",
+      "bytes": 13329
+    },
+    "Source/QSMD/doxymain.h": {
+      "blob": "f607243de77ed0f2735b0988c24fef60fe14804d",
+      "sha256": "5edef7a863e85855733eae432db311a805471e213924e739d1a892ad2d49a28d",
+      "bytes": 7187
+    },
+    "Source/QSMD/kex.c": {
+      "blob": "002d81ba7dbac4b8ec7cb2531041ab552528d43e",
+      "sha256": "91fc0ce273459b542eeb84b0f0f42acc224e48f728337467a9f1dc726e64196b",
+      "bytes": 66956
+    },
+    "Source/QSMD/kex.h": {
+      "blob": "efa07ba2b156c86e9a36bda59bd22d06d34f0d97",
+      "sha256": "ebe6fcec62d56030632718dbcb83b916213e1a13d4c43e672001d92ea4079da7",
+      "bytes": 9821
+    },
+    "Source/QSMD/logger.c": {
+      "blob": "f2026e291d6b409f14cb1f1bf77c2b1ed9894fbc",
+      "sha256": "d0923fa62ec3bb190778f9980145d078f63372e855fd73191f6a506604b46914",
+      "bytes": 8805
+    },
+    "Source/QSMD/logger.h": {
+      "blob": "4112c508a951228e77075be71b611acf19b9a159",
+      "sha256": "cb780bb06def124e6cb879f7e13641bf74a5e36106ded655b5f039462f6094a4",
+      "bytes": 8130
+    },
+    "Source/QSMD/private_profile.h": {
+      "blob": "19c20c6db606087d4174fb46a784e1f7e631c8dc",
+      "sha256": "48b4cf8c4bc4a077fe068b5be33aee211e47b12bfadea9fb707fc0357213f9e2",
+      "bytes": 18628
+    },
+    "Source/QSMD/qsmd.c": {
+      "blob": "dce9aaeef4bf6826e17d19982312065771c99e11",
+      "sha256": "64819a26a9c719b3637f4ffdcc05c138bcf416570e5481f00d8cf4541f1d8df9",
+      "bytes": 42259
+    },
+    "Source/QSMD/qsmd.h": {
+      "blob": "6fa778b8556d5fd9beecbbe69cbc1defb5f7187d",
+      "sha256": "7b30ca93fa1859184d72bf1ee026876a0cf306d3f55df09956f398d0a7ab9212",
+      "bytes": 41343
+    },
+    "Source/QSMD/qsmdcommon.h": {
+      "blob": "2231215bb77964493abad7619296d0cf76e1173e",
+      "sha256": "23194d57ad0ce2621f4d7623f6437c616432ee4312fc501b4e258279250ea638",
+      "bytes": 4580
+    },
+    "Source/QSMD/ratchet_sync.h": {
+      "blob": "78dab599fd500f4582e094ec86c7429a0c44c841",
+      "sha256": "25ae55614bdda92df5f14f107ec59951f55f5e6b2b3e355f182f506b2f25d01e",
+      "bytes": 17846
+    },
+    "Source/QSMD/transport.h": {
+      "blob": "e139573eee28428ce0a7884d33988b20e02c8652",
+      "sha256": "a2af5d16e0364b56042af9565544a0987a9188fcb26fa692b6e428499dd414d3",
+      "bytes": 5482
+    }
+  },
+  "job_receipt": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json"
+}

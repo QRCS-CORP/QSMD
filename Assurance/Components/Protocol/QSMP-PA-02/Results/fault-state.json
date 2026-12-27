@@ -1,0 +1,28 @@
+{
+  "job_id": 160887676169,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-27T00:52:30Z",
+  "completed": "2026-12-27T00:53:32Z",
+  "artifact": {
+    "name": "qsmp-analytical-fault-state-52034221947-1",
+    "id": 17945582128,
+    "digest": "sha256:3912cc59dc42f712effe4269c9292a2fe2e59ac768c24552764be2c82ff4e68f",
+    "bytes": 11384697,
+    "expires_at": "2027-01-26T00:53:29Z",
+    "member": "QSMD-qsmp-analytical-fault-state-52034221947-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/artifacts/17945582128"
+  },
+  "report": "fault-state/results.json",
+  "report_sha256": "8e3cdc1e8872772618e2a75d03eca35debfca154cdd6c5dfe99bc38594ecc04c",
+  "reported_status": "limited-smoke",
+  "environment_file": "environment.txt",
+  "environment_sha256": "a9579e5f6fb8ec7918abd297d9f879a91446062cbe1044ee9826a901c14aa861",
+  "command_count": 189,
+  "exit_counts": {
+    "0": 189
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "scope": "Limited integration preflight. Full qualification remains unverified."
+}

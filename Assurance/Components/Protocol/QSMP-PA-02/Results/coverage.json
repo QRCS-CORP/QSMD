@@ -1,0 +1,252 @@
+{
+  "job_id": 160301345362,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-25T21:25:57Z",
+  "completed": "2026-12-25T21:28:02Z",
+  "artifact": {
+    "name": "qsmp-coverage-51850315646-1",
+    "id": 17874345101,
+    "digest": "sha256:153bbc66f842b5a9aa21b47cee0a85a0c3514fd7711c274c1494b66845140d51",
+    "bytes": 9487804,
+    "expires_at": "2027-01-24T21:27:56Z",
+    "member": "QSMD-qsmp-coverage-51850315646-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/artifacts/17874345101"
+  },
+  "report": "coverage/results.json",
+  "report_sha256": "2ed5b13c9e994d96d1de93a9018858a514e6b18d27faf88a50c05d98dbc87bcf",
+  "reported_status": "coverage-collected",
+  "environment_file": "environment.txt",
+  "environment_sha256": "c896d6a48295e5e5853849e73ed49ba7c26f59788056aad92d0bc7a0d2244d95",
+  "command_count": 204,
+  "exit_counts": {
+    "0": 204
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "runtime": [
+    {
+      "id": "packet-security-runtime",
+      "log": "coverage/packet-security-runtime.log",
+      "sha256": "4d2c5a456249e24f1777b62e515a96e7a21d5c483223bcbaef9364ff4d934f6b",
+      "summary": "Summary: 4/4 passed",
+      "passed": 4,
+      "exit": 0
+    },
+    {
+      "id": "legacy-runtime",
+      "log": "coverage/legacy-runtime.log",
+      "sha256": "14feda20362adf44dea14f944387f261503f593b0b90b19c94ee09626b191097",
+      "summary": "Summary: 2/2 passed",
+      "passed": 2,
+      "exit": 0
+    },
+    {
+      "id": "synchronized-runtime",
+      "log": "coverage/synchronized-runtime.log",
+      "sha256": "d1564a6efa5adc7a2ad471f29ae928f836c23641fecef88a17eae30020507ae9",
+      "summary": "Summary: 4/4 passed",
+      "passed": 4,
+      "exit": 0
+    },
+    {
+      "id": "profile-1-runtime",
+      "log": "coverage/profile-1-runtime.log",
+      "sha256": "46dcaa726910f43b9e7875b41480c1e7accdfa194cfe627c89d7e08e9f034df6",
+      "summary": "Summary: 4/4 passed",
+      "passed": 4,
+      "exit": 0
+    },
+    {
+      "id": "profile-6-runtime",
+      "log": "coverage/profile-6-runtime.log",
+      "sha256": "7cfcb306a6f1ba56f45ad544fadbc4c7e27d410fd6144e54c13470fa2441f1f4",
+      "summary": "Summary: 4/4 passed",
+      "passed": 4,
+      "exit": 0
+    },
+    {
+      "id": "profile-7-runtime",
+      "log": "coverage/profile-7-runtime.log",
+      "sha256": "57482f738237dc291a44de2964d656a5e898f155b4f36953ac16e4f488b19a46",
+      "summary": "Summary: 4/4 passed",
+      "passed": 4,
+      "exit": 0
+    },
+    {
+      "id": "profile-12-runtime",
+      "log": "coverage/profile-12-runtime.log",
+      "sha256": "03b9c66c031432863bfd01e633d8af3d335ab4b521647d4517dfd414a626c716",
+      "summary": "Summary: 4/4 passed",
+      "passed": 4,
+      "exit": 0
+    },
+    {
+      "id": "responder-12-runtime",
+      "log": "coverage/responder-12-runtime.log",
+      "sha256": "9f449e39290494ab412160eb804e93b501548ac990524ac31d1ed674daa0cece",
+      "summary": "Summary: 5/5 passed",
+      "passed": 5,
+      "exit": 0
+    }
+  ],
+  "llvm": {
+    "file": "coverage/coverage.json",
+    "sha256": "137fcc2826df0fac00425c6d9edc44a9d147265a2158115ed66d878217ed1c53",
+    "totals": {
+      "lines": {
+        "count": 4005,
+        "covered": 2053,
+        "percent": 51.26092384519351
+      },
+      "branches": {
+        "count": 1432,
+        "covered": 552,
+        "notcovered": 880,
+        "percent": 38.547486033519554
+      }
+    },
+    "files": [
+      {
+        "file": "QSMD/client.c",
+        "lines": {
+          "count": 1900,
+          "covered": 836,
+          "percent": 44
+        },
+        "branches": {
+          "count": 782,
+          "covered": 299,
+          "notcovered": 483,
+          "percent": 38.23529411764706
+        }
+      },
+      {
+        "file": "QSMD/kex.c",
+        "lines": {
+          "count": 1012,
+          "covered": 688,
+          "percent": 67.98418972332016
+        },
+        "branches": {
+          "count": 246,
+          "covered": 120,
+          "notcovered": 126,
+          "percent": 48.78048780487805
+        }
+      },
+      {
+        "file": "QSMD/logger.c",
+        "lines": {
+          "count": 177,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 56,
+          "covered": 0,
+          "notcovered": 56,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMD/logger.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMD/private_profile.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMD/qsmd.c",
+        "lines": {
+          "count": 862,
+          "covered": 500,
+          "percent": 58.0046403712297
+        },
+        "branches": {
+          "count": 330,
+          "covered": 125,
+          "notcovered": 205,
+          "percent": 37.878787878787875
+        }
+      },
+      {
+        "file": "QSMD/qsmd.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMD/qsmdcommon.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMD/ratchet_sync.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMD/transport.h",
+        "lines": {
+          "count": 54,
+          "covered": 29,
+          "percent": 53.70370370370371
+        },
+        "branches": {
+          "count": 18,
+          "covered": 8,
+          "notcovered": 10,
+          "percent": 44.44444444444444
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "job_id": 160301345376,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-25T21:25:57Z",
+  "completed": "2026-12-25T21:26:52Z",
+  "artifact": {
+    "name": "qsmp-race-51850315646-1",
+    "id": 17873742492,
+    "digest": "sha256:1e048ad51640c73bfb695658d2662461cbc891e75368060db4f2cc900c5c3a13",
+    "bytes": 6574820,
+    "expires_at": "2027-01-24T21:26:47Z",
+    "member": "QSMD-qsmp-race-51850315646-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/artifacts/17873742492"
+  },
+  "report": "race/results.json",
+  "report_sha256": "8aafc3ab10e4633829fb635c5b75c6e621f3882bcb35144bef20a03e39cb5611",
+  "reported_status": "execution-complete",
+  "environment_file": "environment.txt",
+  "environment_sha256": "a280975a105d6a39204a1f80fe56642e7e3af46be7e2978fa6c5804aa2158530",
+  "command_count": 187,
+  "exit_counts": {
+    "0": 187
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "runtime": [
+    {
+      "id": "synchronized-runtime",
+      "log": "race/synchronized-runtime.log",
+      "sha256": "7102557f89f0a62702136cc2c4b136dbe1cb876d09e141496f14e5f5bed3a748",
+      "summary": "Summary: 4/4 passed",
+      "passed": 4,
+      "exit": 0
+    }
+  ],
+  "qsc_instrumented_compiles": 181
+}

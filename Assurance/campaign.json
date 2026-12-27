@@ -1,0 +1,824 @@
+{
+  "schema_version": "1.1",
+  "campaign_id": "QSMP-PA",
+  "product": "QSMD",
+  "scope": "The public native core, the named regression groups and the bounded packet assertions on the matched source tree. Earlier results retain their original revisions and configurations.",
+  "stage": "PA-05",
+  "stage_status": {
+    "PA-01": null,
+    "PA-02": "blocked",
+    "PA-03": "complete_scoped",
+    "PA-04": "complete",
+    "PA-05": "blocked"
+  },
+  "baseline": {
+    "repository": "QRCS-CORP/QSMD",
+    "public_commit": "f0637ef9009b4b342aa22b0792c4a98fb215b60b",
+    "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "source_git_blobs": {
+      "Source/QSMD/QSMD.vcxproj": "1c74682fc6898f56cb0b33db49884591f39f45d4",
+      "Source/QSMD/QSMD.vcxproj.filters": "cc43dcaf8450a9c68c50e7e9436ef3a4d5359d9a",
+      "Source/QSMD/client.c": "32d56fb782a1361177ae7668b285d00a37538b1d",
+      "Source/QSMD/client.h": "4089d1a1f7621c13819d9da770597805a98c88b4",
+      "Source/QSMD/doxymain.h": "f607243de77ed0f2735b0988c24fef60fe14804d",
+      "Source/QSMD/kex.c": "002d81ba7dbac4b8ec7cb2531041ab552528d43e",
+      "Source/QSMD/kex.h": "efa07ba2b156c86e9a36bda59bd22d06d34f0d97",
+      "Source/QSMD/logger.c": "f2026e291d6b409f14cb1f1bf77c2b1ed9894fbc",
+      "Source/QSMD/logger.h": "4112c508a951228e77075be71b611acf19b9a159",
+      "Source/QSMD/private_profile.h": "19c20c6db606087d4174fb46a784e1f7e631c8dc",
+      "Source/QSMD/qsmd.c": "dce9aaeef4bf6826e17d19982312065771c99e11",
+      "Source/QSMD/qsmd.h": "6fa778b8556d5fd9beecbbe69cbc1defb5f7187d",
+      "Source/QSMD/qsmdcommon.h": "2231215bb77964493abad7619296d0cf76e1173e",
+      "Source/QSMD/ratchet_sync.h": "78dab599fd500f4582e094ec86c7429a0c44c841",
+      "Source/QSMD/transport.h": "e139573eee28428ce0a7884d33988b20e02c8652"
+    },
+    "native_harness": {
+      "native_runner": "8618408147ae35f430fd4ee9b24f1260a581eee7",
+      "native_runner_path": "Tests/Assurance/run-residual.py",
+      "lsan_configured": true,
+      "identical_harness_files": [
+        "Tests/Assurance/packet-security.c",
+        "Tests/Assurance/parser-fuzz.c",
+        "Tests/Assurance/parser-seed.c",
+        "Tests/Assurance/run-residual.py"
+      ]
+    },
+    "source_tree": "10d3fd017016098ff52a4b9fa70e907131962296"
+  },
+  "repair_comparison": {
+    "branch": "assurance/qsmp-pa-02-repairs",
+    "revision": "41d7d2c757ccf03f6c6fa71e145f3450ff6b9417",
+    "changed_production_paths": [
+      "Source/QSMD/logger.c",
+      "Source/QSMD/qsmd.c",
+      "Source/QSMD/qsmd.h"
+    ],
+    "result": "Preserve the recorded executions at their original scope. Changes to the logger and header processing affect the repair candidate. No automatic transfer of whole-program conclusions to that revision.",
+    "core_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+    "main_checked": "8abf2a3936682a06a9995b1801d239935106a994",
+    "main_core_matches_receipts": true
+  },
+  "register_references": {
+    "catalogue": "Assurance/index.json",
+    "claims": "Assurance/claims.json",
+    "applicability": "Assurance/applicability.json",
+    "dependencies": "Assurance/dependency-map.json",
+    "integrity": "Assurance/SHA256SUMS",
+    "source_identity": "Assurance/source-identity.json"
+  },
+  "properties": [
+    {
+      "id": "QSMD-memory",
+      "controls": [
+        "sanitizers"
+      ],
+      "disposition": "scoped_accepted",
+      "reuse": "inherited",
+      "scope": "Instrumented baseline and repair groups at their recorded revisions.",
+      "repair_evidence": "QSMD-PA02-REPAIRS"
+    },
+    {
+      "id": "QSMD-concurrency",
+      "controls": [
+        "race"
+      ],
+      "disposition": "scoped_accepted",
+      "reuse": "inherited",
+      "scope": "Original hosted baseline and configuration only."
+    },
+    {
+      "id": "QSMD-coverage",
+      "controls": [
+        "coverage"
+      ],
+      "disposition": "blocked",
+      "reuse": "inherited",
+      "scope": "Separate measured profiles. Full coverage targets remain open.",
+      "repair_evidence": "QSMD-PA02-REPAIRS"
+    },
+    {
+      "id": "QSMD-parser-fuzz",
+      "controls": [
+        "fuzz"
+      ],
+      "disposition": "scoped_accepted",
+      "reuse": "inherited",
+      "scope": "Original hosted baseline and configuration only."
+    },
+    {
+      "id": "QSMD-static",
+      "controls": [
+        "static",
+        "codeql"
+      ],
+      "disposition": "scoped_accepted",
+      "reuse": "inherited",
+      "scope": "Original hosted baseline and configuration only."
+    },
+    {
+      "id": "QSMD-fault-state",
+      "controls": [
+        "fault-state"
+      ],
+      "disposition": "limited_preflight_only",
+      "reuse": "inherited",
+      "scope": "Integration preflight only."
+    },
+    {
+      "id": "QSMD-formal",
+      "controls": [
+        "formal"
+      ],
+      "disposition": "blocked",
+      "reuse": "inherited",
+      "scope": "Model integration only. Proof obligations remain open."
+    },
+    {
+      "id": "QSMD-timing",
+      "controls": [
+        "timing"
+      ],
+      "disposition": "blocked",
+      "reuse": "inherited",
+      "scope": "Build preflight only. Measurement acceptance remains open."
+    },
+    {
+      "id": "QSMD-binary",
+      "controls": [
+        "binary"
+      ],
+      "disposition": "blocked",
+      "reuse": "inherited",
+      "scope": "Preflight execution only. Analytical acceptance remains open."
+    },
+    {
+      "id": "QSMD-bounded",
+      "controls": [
+        "cbmc"
+      ],
+      "disposition": "scoped_accepted",
+      "reuse": "inherited",
+      "scope": "Three packet assertions in the fixed handshake model.",
+      "repair_evidence": "QSMD-PA02-REPAIRS"
+    }
+  ],
+  "property_scope": "Execution evidence is scoped by receipt and revision. The public property table covers the listed controls. Full acceptance remains open.",
+  "runs": [
+    {
+      "run_id": 51850315646,
+      "attempt": 1,
+      "revision": "f2bfb1b519bd6e35750710903b452028c103f070",
+      "workflow": ".github/workflows/qsmp-psaas-native.yml",
+      "workflow_blob": "d540a4770b9e55344bff3ef9f214debc70339c84",
+      "conclusion": "success",
+      "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646",
+      "source_matches": true,
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "scope": "native",
+      "archive": "QSMP_PA02_Native_Evidence_2026-12-25.zip"
+    },
+    {
+      "run_id": 52034221947,
+      "attempt": 1,
+      "revision": "14ed68ca7f8ac25a3d867620bff9494cad288b25",
+      "workflow": ".github/workflows/qsmp-psaas-analytical.yml",
+      "workflow_blob": "cdbb2fcee93f651d8af453cd0384dd8348b7f516",
+      "conclusion": "failure",
+      "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947",
+      "source_matches": true,
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "scope": "analytical_preflight",
+      "archive": "QSMP_PA02_Analytical_Preflight_2026-12-26.zip"
+    },
+    {
+      "run_id": 52052633480,
+      "attempt": 1,
+      "revision": "8abf2a3936682a06a9995b1801d239935106a994",
+      "workflow": ".github/workflows/qsmp-psaas-analytical.yml",
+      "workflow_blob": "109921eadfc8385e0d51772ed856f5b4ba270e02",
+      "conclusion": "success",
+      "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52052633480",
+      "source_matches": true,
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "scope": "analytical_preflight_retry",
+      "archive": "qsmp-analytical-binary-52052633480-1.zip"
+    },
+    {
+      "run_id": 52055006802,
+      "attempt": 1,
+      "revision": "e14c0c3b5f676a588267584c26ade58f26f740cc",
+      "workflow": ".github/workflows/qsmp-pa02-repairs.yml",
+      "workflow_blob": "e20a98dccd3606b7a860b1fea01a93e49a0c962d",
+      "conclusion": "success",
+      "url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52055006802",
+      "source_matches": true,
+      "source_revision": "41d7d2c757ccf03f6c6fa71e145f3450ff6b9417",
+      "source_basis": "Pinned repair checkout, separate from the earlier baseline.",
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "scope": "PA-03 public repair subset",
+      "archive": "QSMP_PA03_Public_Evidence_2026-12-26.zip"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "QSMD-codeql",
+      "run_id": 51850315646,
+      "job_id": 160301344976,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301344976",
+      "control": "codeql",
+      "property_ids": [
+        "QSMD-static"
+      ],
+      "execution": "pass",
+      "disposition": "scoped_accepted",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/codeql.json"
+    },
+    {
+      "id": "QSMD-sanitizers",
+      "run_id": 51850315646,
+      "job_id": 160301345207,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345207",
+      "control": "sanitizers",
+      "property_ids": [
+        "QSMD-memory"
+      ],
+      "execution": "pass",
+      "disposition": "scoped_accepted",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/sanitizers.json"
+    },
+    {
+      "id": "QSMD-coverage",
+      "run_id": 51850315646,
+      "job_id": 160301345362,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345362",
+      "control": "coverage",
+      "property_ids": [
+        "QSMD-coverage"
+      ],
+      "execution": "pass",
+      "disposition": "scoped_accepted",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/coverage.json"
+    },
+    {
+      "id": "QSMD-race",
+      "run_id": 51850315646,
+      "job_id": 160301345376,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345376",
+      "control": "race",
+      "property_ids": [
+        "QSMD-concurrency"
+      ],
+      "execution": "pass",
+      "disposition": "scoped_accepted",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/race.json"
+    },
+    {
+      "id": "QSMD-static",
+      "run_id": 51850315646,
+      "job_id": 160301345439,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345439",
+      "control": "static",
+      "property_ids": [
+        "QSMD-static"
+      ],
+      "execution": "pass",
+      "disposition": "scoped_accepted",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/static.json"
+    },
+    {
+      "id": "QSMD-fuzz",
+      "run_id": 51850315646,
+      "job_id": 160301345492,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/51850315646/job/160301345492",
+      "control": "fuzz",
+      "property_ids": [
+        "QSMD-parser-fuzz"
+      ],
+      "execution": "pass",
+      "disposition": "scoped_accepted",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/fuzz.json"
+    },
+    {
+      "id": "QSMD-cbmc",
+      "run_id": 52034221947,
+      "job_id": 160887675912,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887675912",
+      "control": "cbmc",
+      "property_ids": [
+        "QSMD-bounded"
+      ],
+      "execution": "pass",
+      "disposition": "limited_preflight_only",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/cbmc.json"
+    },
+    {
+      "id": "QSMD-binary",
+      "run_id": 52034221947,
+      "job_id": 160887676115,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887676115",
+      "control": "binary",
+      "property_ids": [
+        "QSMD-binary"
+      ],
+      "execution": "fail",
+      "disposition": "superseded_timeout",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/binary.json"
+    },
+    {
+      "id": "QSMD-fault-state",
+      "run_id": 52034221947,
+      "job_id": 160887676169,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887676169",
+      "control": "fault-state",
+      "property_ids": [
+        "QSMD-fault-state"
+      ],
+      "execution": "pass",
+      "disposition": "limited_preflight_only",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/fault-state.json"
+    },
+    {
+      "id": "QSMD-timing",
+      "run_id": 52034221947,
+      "job_id": 160887676189,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887676189",
+      "control": "timing",
+      "property_ids": [
+        "QSMD-timing"
+      ],
+      "execution": "pass",
+      "disposition": "limited_preflight_only",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/timing.json"
+    },
+    {
+      "id": "QSMD-formal",
+      "run_id": 52034221947,
+      "job_id": 160887676229,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52034221947/job/160887676229",
+      "control": "formal",
+      "property_ids": [
+        "QSMD-formal"
+      ],
+      "execution": "pass",
+      "disposition": "limited_preflight_only",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/formal.json"
+    },
+    {
+      "id": "QSMD-binary-retry",
+      "run_id": 52052633480,
+      "job_id": 160947046165,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52052633480/job/160947046165",
+      "control": "binary",
+      "property_ids": [
+        "QSMD-binary"
+      ],
+      "execution": "pass",
+      "disposition": "limited_preflight_only",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/binary-retry.json",
+      "supersedes_job_id": 160887676115
+    },
+    {
+      "id": "QSMD-PA02-REPAIRS",
+      "run_id": 52055006802,
+      "job_id": 160954653164,
+      "job_url": "https://github.com/QRCS-CORP/QSMD/actions/runs/52055006802/job/160954653164",
+      "control": "repairs",
+      "property_ids": [
+        "QSMD-memory",
+        "QSMD-coverage",
+        "QSMD-bounded"
+      ],
+      "execution": "pass",
+      "disposition": "scoped_accepted",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json"
+    }
+  ],
+  "retained_archive_sha256": {
+    "QSMP_PA02_Native_Evidence_2026-12-25.zip": "c6b56ce0a9ccfc005133e5f91b78157f9629ee864164354d970efa4d311921e1",
+    "QSMP_PA02_Analytical_Preflight_2026-12-26.zip": "4e22dfb146ae212ca95c1aee2b4803d85514230558ecf15286c6d38e76490abe",
+    "qsmp-analytical-binary-52052633480-1.zip": "bf8a6d3e7af8e750e98393e6ee2833617a7934ff76cad87ddc2047f17fd6e717",
+    "QSMP_PA03_Public_Evidence_2026-12-26.zip": "7d32dfd4b49191ecafea37f39795d964a2d04c1579ab6d137ab321f117a2e3aa"
+  },
+  "retention_note": "QRCS retains the original archives. Each result records the GitHub identifiers and verified digest. Hosted downloads have finite retention.",
+  "reuse_decision": "Transfer PA-03 results by exact production tree identity. Preserve distinct baseline and fixture coverage denominators. Reuse outside the recorded source and configuration requires a separate applicability decision.",
+  "coverage_targets_percent": {
+    "lines": 95,
+    "branches": 90
+  },
+  "blockers": [
+    "Complete the remaining production source and design review, including the caller-owned buffer contract.",
+    "Reconcile whole-suite line and branch coverage against the 95% and 90% targets with documented feasibility decisions.",
+    "Establish applicable formal correspondence and non-vacuity and complete the outstanding timing and binary evidence review.",
+    "Resolve remaining dependency, platform and independent endpoint evidence for every claimed configuration."
+  ],
+  "prior_stage_note": "The retained PA-01 inventory has no separate sign-off in this public extract. The source identity and publication decision are in PA-05.",
+  "execution_manifest_frozen": true,
+  "new_dispatches": 0,
+  "acceptance": {
+    "disposition": "scoped_accepted",
+    "scope": "The public native core, the named regression groups and the bounded packet assertions on the matched source tree. Earlier results retain their original revisions and configurations.",
+    "authority": "John Underhill / QRCS Corporation",
+    "basis": "Owner authorization for scoped PA-05 publication",
+    "date": "2026-12-26",
+    "full_acceptance": "blocked",
+    "release_authorized": false
+  },
+  "diagnostics": {
+    "clang_occurrences": 20,
+    "distinct_initializations": 5,
+    "disposition": "The initial values are overwritten before use. Retain R36 for maintainability review.",
+    "codeql_sarif_results": 0,
+    "binary_preflight_retry": {
+      "run_id": 52052633480,
+      "job_id": 160947046165,
+      "artifact_id": 17952998710,
+      "archive_sha256": "bf8a6d3e7af8e750e98393e6ee2833617a7934ff76cad87ddc2047f17fd6e717",
+      "role_results": {
+        "coordinator": {
+          "status": "secure",
+          "binary_sha256": "6634b68d4e5e84d44c006b29bc05dd8beeb7769e84a22f8282113e73c8c00408",
+          "identical_to_prior_binary": true,
+          "control_flow_passed_total": [
+            4903,
+            4903
+          ],
+          "memory_access_passed_total": [
+            7349,
+            7349
+          ],
+          "total paths": 1,
+          "completed/cut paths": 1,
+          "pending paths": 0,
+          "discontinued paths": 0,
+          "failed assertions": 0,
+          "max path depth": 11660
+        },
+        "responder": {
+          "status": "secure",
+          "binary_sha256": "9b55e0576010049ab3fc86410dd915f7f03e350e71ec63a833433f3383f9df1c",
+          "identical_to_prior_binary": true,
+          "control_flow_passed_total": [
+            4903,
+            4903
+          ],
+          "memory_access_passed_total": [
+            7349,
+            7349
+          ],
+          "total paths": 1,
+          "completed/cut paths": 1,
+          "pending paths": 0,
+          "discontinued paths": 0,
+          "failed assertions": 0,
+          "max path depth": 11659
+        }
+      },
+      "basis": "ELF32 i386, BINSEC 0.11.3. The entry model sets DF to zero. The two original secret regions remain symbolic. The result covers the compiled fixture with its recorded boundary summaries only.",
+      "supersedes_job": 160887676115,
+      "execution": "pass",
+      "disposition": "scoped_accepted"
+    }
+  },
+  "execution_manifest": {
+    "scope": "One public repair job, limited to the two listed steps on the pinned candidate. Execution requires separate authorization. All completed work stays excluded.",
+    "dispatch_authorized": false,
+    "job_id": "QSMD-PA02-REPAIRS",
+    "workflow_revision": "96e95ecd9426b00fefc650fa67fe194a328b0c08",
+    "workflow": ".github/workflows/qsmp-pa02-repairs.yml",
+    "trigger": "qsmp-pa03-repairs-* tag at workflow_revision after approval",
+    "source": "41d7d2c757ccf03f6c6fa71e145f3450ff6b9417",
+    "qsc": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "runner": "ubuntu-24.04",
+    "timeout_minutes": 45,
+    "permissions": "contents: read",
+    "configuration": "Synchronized default, DEBUG. Clang 18 with KEX test definitions and ASan, UBSan, LSan and LLVM coverage for the auxiliary fixture. CBMC 6.6.0 for the packet harness.",
+    "steps": [
+      {
+        "step": "Auxiliary regression and separate LLVM coverage",
+        "property_ids": [
+          "SR-01",
+          "SR-02",
+          "SR-04",
+          "SR-08",
+          "SR-09",
+          "AT-01",
+          "AT-02",
+          "AT-14"
+        ],
+        "test_ids": [
+          "Header acceptance and negative field paths",
+          "Exhausted header receive counter",
+          "Raw stream exact-extent and zeroization",
+          "Diagnostic lookup bounds",
+          "Logger lifecycle, retained output and disable",
+          "Invalid logger write status and file preservation"
+        ],
+        "fixture": "Tests/Assurance/auxiliary-security.c",
+        "command": "LLVM_PROFILE_FILE=\"$out/auxiliary.profraw\" timeout 600 ./auxiliary",
+        "expected": "6/6 passed, clean sanitizers and readable LLVM profile. Report separately from prior coverage.",
+        "reuse": "First hosted measurement of the existing local repair fixtures. Collect instrumentation together."
+      },
+      {
+        "step": "Check the revised packet contract",
+        "property_ids": [
+          "SR-01",
+          "SR-02",
+          "SR-08",
+          "DR-05",
+          "DR-08",
+          "AT-14"
+        ],
+        "test_ids": [
+          "BMC-TIME-VALID",
+          "BMC-KEX-HEADER-ACCEPT",
+          "BMC-KEX-RXSEQ-UPDATE"
+        ],
+        "fixture": "Tests/Assurance/packet-bmc.c",
+        "command": "python3 Tests/Assurance/run-analytical.py --mode cbmc --qsc ../QSC/Source/QSC --out \"$out/cbmc\"",
+        "expected": "Conclusive verification of the revised assertions within 900 seconds, unwind 5 with unwinding assertions.",
+        "reuse": "The earlier check used the previous header implementation and counter domain. Retain it at that scope."
+      }
+    ],
+    "artifacts": [
+      "evidence/revisions.txt",
+      "evidence/build.log",
+      "evidence/auxiliary.log",
+      "evidence/auxiliary.profraw",
+      "evidence/auxiliary.profdata",
+      "evidence/auxiliary.json",
+      "evidence/coverage.txt",
+      "evidence/cbmc-package.sha256",
+      "evidence/cbmc/",
+      "evidence/SHA256SUMS"
+    ],
+    "retention": "Preserve logs on failure. Confirm each step, run identity and archive digest before accepting any evidence.",
+    "frozen": true,
+    "status": "planned",
+    "frozen_on": "2026-12-26",
+    "workflow_blob": "2688c24082c5c78d70c1129a3b57c735c0f2e8b0",
+    "source_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+    "job_key": "repairs",
+    "run_id": null,
+    "actual_job_id": null,
+    "execution_status": "not_run",
+    "retention_status": "pending",
+    "artifact_name": "QSMD-repairs-<run_id>-<run_attempt>",
+    "inputs": {
+      "Tests/Assurance/auxiliary-security.c": "d973a309b4e4f9ad99876a3972d7b0bac1b2812e",
+      "Tests/Assurance/packet-bmc.c": "c33bb3a8e20dfa023a23754df2a5225ba11d9bcc",
+      "Tests/Assurance/run-analytical.py": "34b5923496a353612c2854573ac147991c18a9e4",
+      "Tests/qsc-source-list.txt": "16508cbaa0d5942fc99529e621b7bc53fc09fe98"
+    },
+    "dependencies": [
+      "PA-03 dispatch authorization",
+      "Available GitHub-hosted Ubuntu runner",
+      "Pinned candidate and QSC checkout identities",
+      "Clang and LLVM 18, CBMC 6.6.0 with package digest enforced by workflow"
+    ],
+    "receipt_rule": "Record actual tag target, candidate, QSC, workflow run, attempt, job and artifact digest. Check every named group, instrumented diagnostics and all three packet assertions independently. Reject incomplete evidence. The LLVM export is specific to this candidate.",
+    "reuse_boundary": "Do not repeat earlier native, analytical or primitive jobs. The new candidate changes logger return handling and rejects exhausted receive counters. The existing packet proof has a narrower domain. The exact-extent round trip establishes no arbitrary-buffer safety claim."
+  },
+  "manifest_integrity": {
+    "encoding": "SHA-256 of compact sorted-key UTF-8 JSON for /execution_manifest, no final newline",
+    "sha256": "bd663f6daa00dae53456be4601e1323b974ca647d917af1e3844e6d729810103"
+  },
+  "pa03": {
+    "status": "complete_scoped",
+    "frozen_manifest": "execution_manifest",
+    "trigger_deviation": "Only the push filter changed on the isolated execution branch. The job body and both pinned checkouts are identical to the prepared inputs.",
+    "execution_branch": "assurance/qsmp-pa03-run-01",
+    "checkout": "41d7d2c757ccf03f6c6fa71e145f3450ff6b9417",
+    "workflow_commit": "e14c0c3b5f676a588267584c26ade58f26f740cc",
+    "frozen_job": "QSMD-PA02-REPAIRS",
+    "job_count": 1,
+    "attempts": 1,
+    "accepted_groups": 6,
+    "packet_assertions": 3,
+    "receipt": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json",
+    "remaining_frozen_public_jobs": 0,
+    "acceptance": "Scoped execution complete. Full assurance remains open.",
+    "frozen_manifest_sha256": "bd663f6daa00dae53456be4601e1323b974ca647d917af1e3844e6d729810103",
+    "manifest_revision": "0420375c29243a46a5e568a84a49567cf1419a97",
+    "status_basis": "The immutable PA-02 manifest records planning status at freeze. This PA-03 receipt records the actual execution and supersedes the pending status. No tag was created.",
+    "dispatch_authorized": true,
+    "run_id": 52055006802,
+    "actual_job_id": 160954653164,
+    "retention_status": "verified",
+    "execution_status": "pass"
+  },
+  "pa04": {
+    "status": "complete",
+    "date": "2026-12-26",
+    "scope": "F06 and F08 on the PA-03 public candidate only.",
+    "new_dispatches": 0,
+    "job_id": 160954653164,
+    "source_receipt": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json",
+    "result": "scoped_accepted",
+    "full_assurance": "blocked",
+    "changed_conditions": {
+      "logger.c": {
+        "line": 313,
+        "llvm_true_false_counts": [
+          [
+            4,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "qsmd.c": {
+        "line": 443,
+        "llvm_true_false_counts": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    "interpretation": "LLVM pairs record true and false counts in source order. Each changed condition took both outcomes. Counts apply only to this fixture.",
+    "findings": {
+      "F01": "Exact-size round trip only. Legacy buffer extents remain a caller responsibility. No API or risk decision.",
+      "F06": "Accepted for the candidate. Empty and oversized messages returned false and left the log length unchanged. Valid and disabled logging were also exercised.",
+      "F08": "Accepted for the candidate. The exhausted counter returned channel-down without mutation. The fixed handshake model verified timestamp, header acceptance and receive-state update under its recorded assumptions."
+    },
+    "verification": {
+      "groups": 6,
+      "packet_assertions": 3,
+      "generated_properties": 986,
+      "failed_properties": 0,
+      "scope": "The three named packet assertions are included in the generated property count. The fixture measurements do not establish whole-protocol coverage."
+    },
+    "integration": {
+      "main": "8abf2a3936682a06a9995b1801d239935106a994",
+      "merge_base": "33423487420535b2ab2cf3f3458ae9ead8e89766",
+      "candidate": "41d7d2c757ccf03f6c6fa71e145f3450ff6b9417",
+      "repair_tip": "96e95ecd9426b00fefc650fa67fe194a328b0c08",
+      "source_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+      "files": {
+        "Source/QSMD/logger.c": {
+          "main": "1fadb26d259c3047327d795cc7dd83ef2d71bf94",
+          "candidate": "f2026e291d6b409f14cb1f1bf77c2b1ed9894fbc"
+        },
+        "Source/QSMD/qsmd.c": {
+          "main": "ece6689e51ec119e1bbd68b2c81ffb61b721d68e",
+          "candidate": "dce9aaeef4bf6826e17d19982312065771c99e11"
+        },
+        "Source/QSMD/qsmd.h": {
+          "main": "22b2374710820267ba399a414607113db388e45d",
+          "candidate": "6fa778b8556d5fd9beecbbe69cbc1defb5f7187d"
+        },
+        "Tests/Assurance/auxiliary-security.c": {
+          "main": null,
+          "candidate": "d973a309b4e4f9ad99876a3972d7b0bac1b2812e"
+        },
+        "Tests/Assurance/packet-bmc.c": {
+          "main": "2244e686c6fcfe971b22f5cff3b40e29178b5bcd",
+          "candidate": "c33bb3a8e20dfa023a23754df2a5225ba11d9bcc"
+        },
+        "Tests/Assurance/run-residual.py": {
+          "main": "8618408147ae35f430fd4ee9b24f1260a581eee7",
+          "candidate": "e9b85326f031a5ea5cf5c185eb4281f896b03f13"
+        }
+      },
+      "converged_paths": [
+        ".github/workflows/qsmp-psaas-analytical.yml",
+        "Tests/Assurance/ratchet-binary.c",
+        "Tests/Assurance/ratchet-checkct.cfg",
+        "Tests/Assurance/run-analytical.py"
+      ],
+      "guard": {
+        "baseline": "473452cec0db467c5619ed6dd235a7bcaa55bd4d",
+        "paths_changed": [
+          "Source/QSMD/logger.c",
+          "Source/QSMD/qsmd.c",
+          "Source/QSMD/qsmd.h"
+        ],
+        "workflows": [
+          ".github/workflows/qsmp-psaas-analytical.yml",
+          ".github/workflows/qsmp-psaas-native.yml"
+        ]
+      },
+      "automatic": [
+        ".github/workflows/build.yml",
+        ".github/workflows/codeql-analysis.yml",
+        ".github/workflows/native-assurance.yml",
+        ".github/workflows/windows-native.yml"
+      ],
+      "verdict": "ready_for_scoped_source_integration",
+      "production": [
+        "Source/QSMD/logger.c",
+        "Source/QSMD/qsmd.c",
+        "Source/QSMD/qsmd.h"
+      ],
+      "qualification_support": [
+        "Tests/Assurance/auxiliary-security.c",
+        "Tests/Assurance/packet-bmc.c",
+        "Tests/Assurance/run-residual.py"
+      ],
+      "source_decision": "Apply only the three recorded production blobs to the recorded main baseline if integration is authorized. The header change documents an existing status. No declaration, packet layout or profile selection changes.",
+      "tree_review": "Both histories advanced. Overlapping changes have identical final blobs. No conflicting production edit was found. Recheck identity if the target moves.",
+      "support_decision": "The two C fixtures were exercised. The general run-residual.py edit was outside the PA-03 execution path. Keep the isolated trigger workflow out of the production change.",
+      "guard_decision": "Both manual workflows still compare protected inputs to the earlier revision. The three production files differ. Preserve historical evidence and align any future guard with the approved baseline before reuse. No workflow change or rerun in PA-04.",
+      "ci_note": "The listed branch workflows have main triggers. Account for automatic CI before integration. No push to main or pull request occurred."
+    },
+    "acceptance_boundary": "The repair assessment is complete. The remaining gates apply to full assurance. No production integration, waiver or release approval occurred."
+  },
+  "acceptance_recommendation": "scoped_accepted",
+  "pa05": {
+    "publication": "complete",
+    "standard": "QRCS-PSAAS-1.1",
+    "editorial_standard": "QRCS-CLIPS-1.0",
+    "full_campaign": "blocked",
+    "source_commit": "f0637ef9009b4b342aa22b0792c4a98fb215b60b",
+    "source_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+    "source_identity": "Assurance/source-identity.json",
+    "tested_revision": "41d7d2c757ccf03f6c6fa71e145f3450ff6b9417",
+    "prior_assessment": "05d90a1c808b8ce235237179381b144c69dbfaba",
+    "guard_revision": "f0637ef9009b4b342aa22b0792c4a98fb215b60b",
+    "new_executions": 0,
+    "counts": {
+      "native_baseline_jobs": 6,
+      "preflight_controls": 5,
+      "preflight_attempts": 6,
+      "repair_jobs": 1,
+      "repair_groups": 6,
+      "packet_assertions": 3,
+      "generated_properties_including_assertions": 986,
+      "generated_failures": 0
+    },
+    "integrity": "SHA256SUMS covers the complete Assurance directory excluding itself. The source identity is anchored to the production commit.",
+    "record_scope": "PA-02 through PA-04 and the immutable execution manifest preserve the dispositions at each stage. PA-05 records the integrated source and scoped publication.",
+    "findings": {
+      "F01": "Open owner decision. Exact extents remain a caller requirement.",
+      "F06": "Integrated and accepted for the recorded logger cases.",
+      "F08": "Integrated and accepted for the recorded receive-counter case.",
+      "F02": "F02 was resolved before integration. The four obsolete Simplex declarations were already absent from the Duplex client header."
+    },
+    "guard_workflows": [
+      ".github/workflows/qsmp-psaas-native.yml",
+      ".github/workflows/qsmp-psaas-analytical.yml"
+    ],
+    "full_gate_dispositions": {
+      "source_and_design": "blocked",
+      "formal_correspondence": "blocked",
+      "coverage": "blocked",
+      "timing_and_binary": "blocked",
+      "dependency_transfer": "blocked",
+      "platform_and_peer": "blocked"
+    }
+  },
+  "pre_integration_baseline": {
+    "repository": "QRCS-CORP/QSMD",
+    "public_commit": "14ed68ca7f8ac25a3d867620bff9494cad288b25",
+    "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "source_git_blobs": {
+      "Source/QSMD/QSMD.vcxproj": "1c74682fc6898f56cb0b33db49884591f39f45d4",
+      "Source/QSMD/QSMD.vcxproj.filters": "cc43dcaf8450a9c68c50e7e9436ef3a4d5359d9a",
+      "Source/QSMD/client.c": "32d56fb782a1361177ae7668b285d00a37538b1d",
+      "Source/QSMD/client.h": "4089d1a1f7621c13819d9da770597805a98c88b4",
+      "Source/QSMD/doxymain.h": "f607243de77ed0f2735b0988c24fef60fe14804d",
+      "Source/QSMD/kex.c": "002d81ba7dbac4b8ec7cb2531041ab552528d43e",
+      "Source/QSMD/kex.h": "efa07ba2b156c86e9a36bda59bd22d06d34f0d97",
+      "Source/QSMD/logger.c": "1fadb26d259c3047327d795cc7dd83ef2d71bf94",
+      "Source/QSMD/logger.h": "4112c508a951228e77075be71b611acf19b9a159",
+      "Source/QSMD/private_profile.h": "19c20c6db606087d4174fb46a784e1f7e631c8dc",
+      "Source/QSMD/qsmd.c": "ece6689e51ec119e1bbd68b2c81ffb61b721d68e",
+      "Source/QSMD/qsmd.h": "22b2374710820267ba399a414607113db388e45d",
+      "Source/QSMD/qsmdcommon.h": "2231215bb77964493abad7619296d0cf76e1173e",
+      "Source/QSMD/ratchet_sync.h": "78dab599fd500f4582e094ec86c7429a0c44c841",
+      "Source/QSMD/transport.h": "e139573eee28428ce0a7884d33988b20e02c8652"
+    },
+    "native_harness": {
+      "native_runner": "8618408147ae35f430fd4ee9b24f1260a581eee7",
+      "native_runner_path": "Tests/Assurance/run-residual.py",
+      "lsan_configured": true,
+      "identical_harness_files": [
+        "Tests/Assurance/packet-security.c",
+        "Tests/Assurance/parser-fuzz.c",
+        "Tests/Assurance/parser-seed.c",
+        "Tests/Assurance/run-residual.py"
+      ]
+    }
+  }
+}

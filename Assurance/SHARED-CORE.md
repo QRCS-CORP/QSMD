@@ -1,15 +1,7 @@
-# Shared native protocol and test assurance (QSMD)
+# QSMD source and evidence reuse
 
-The native C/header files and ten common native test/build paths are synchronized with the corresponding **QSMDE** SDK development candidate. The public edition additionally contains supplemental assurance harnesses. The FrodoKEM-SHAKE and HQC
-profile selections (`QSMD_PRIVATE_PROFILE=1..12`) are included in both
-public and commercial protocol cores. The historical `PRIVATE` identifier is
-retained solely for API compatibility and does not restrict public compilation.
+The qualified public core is `Source/QSMD` at [`f0637ef9009b`](https://github.com/QRCS-CORP/QSMD/commit/f0637ef9009b4b342aa22b0792c4a98fb215b60b). Its Git tree is `10d3fd017016098ff52a4b9fa70e907131962296`. The [source identity](source-identity.json) lists all 15 files, including build project metadata.
 
-[Original QSMP-04D 12-profile campaign](Components/Protocol/QSMP-04D-QSC8-Private-Duplex/README.md)
-retains its historic name and source provenance; it was executed against the
-SDK development candidate *before* this public source copy. Results from the
-new public-source executions are stored in
-[`QSMP-Public-Profile-Parity/`](Components/Protocol/QSMP-Public-Profile-Parity/README.md).
-The two forms of evidence are not conflated.
+Reuse the [repair evidence](Components/Protocol/QSMP-PA-03/README.md) when the consuming edition has the same source tree, dependencies, compilation settings and relevant runtime assumptions. Preserve the original job identifiers. A matching tree does not establish the behavior of wrappers, ABI consumers, integration examples or packaging.
 
-The archived profile-parity campaign is a Linux source/behaviour record. See the [integrated engineering review](EngineeringReview.md) for subsequent hosted Windows and public residual qualification.
+The [earlier comparison](Components/Protocol/QSMP-06-CI-Qualification/README.md) describes the revisions named in that receipt. The current identity record compares the public integration with the tested candidate.
