@@ -1,7 +1,5 @@
 # QSMP: Quantum Secure Messaging Protocol DUPLEX (QSMD)
 
-## Introduction
-
 [![Build](https://github.com/QRCS-CORP/QSMD/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMD/actions/workflows/build.yml)
 [![Windows native](https://github.com/QRCS-CORP/QSMD/actions/workflows/windows-native.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMD/actions/workflows/windows-native.yml)
 [![Native Assurance](https://github.com/QRCS-CORP/QSMD/actions/workflows/native-assurance.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMD/actions/workflows/native-assurance.yml)
@@ -13,6 +11,20 @@
 [![Assurance: Evidence](https://img.shields.io/badge/assurance-evidence%20index-2c6e85)](Assurance/README.md)
 [![Doxygen](https://img.shields.io/badge/API-Doxygen-315a8d)](docs/index.html)
 
+**QSMP Duplex** establishes a bidirectional encrypted channel. Both peers authenticate each other with provisioned verification keys. Each contributes a secret to the session key derivation. This repository contains the public C implementation and native tests. Each build selects its cryptographic profile at compile time. Both endpoints must use compatible profiles.
+
+## Native assurance
+
+QRCS accepted the measured native results on 27 December 2026 under scoped engineering acceptance.
+
+| Evidence | Result |
+|---|---|
+| [Repair regressions](Assurance/Components/Protocol/QSMP-PA-03/Results/README.md) | **6/6 groups passed** |
+| [Bounded packet checks](Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json) | **3/3 assertions verified** at unwind five |
+| [IPv4 and IPv6 loopback](Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json) | **6 distinct groups passed** with two processes using the same implementation |
+| [Initial key exchange](Assurance/README.md#initial-key-exchange) | **3/5 Tamarin declarations verified**. The model verified reachability, client authentication at the client key event and single client acceptance. The server authentication and client key secrecy searches reached their time limits. |
+
+[Assurance assessment](Assurance/README.md) · [Native quick start](Documentation/QUICKSTART.md) · [Test guide](Tests/README.md) · [Distribution scope](Documentation/RELEASE-STATUS.md) · [QSMP Simplex](https://github.com/QRCS-CORP/QSMS)
 
 > [!IMPORTANT]
 > **Protocol Demonstration — QSMP Secure Gateway Available**
@@ -23,52 +35,27 @@
 >
 > **[Explore QSMP Secure Gateway and request a 14-day evaluation](https://qrcscorp.ca/technology/qsmp.html).**
 
-**QSMP DUPLEX** is a post-quantum secure messaging protocol providing mutual authentication and encrypted tunnel establishment between two peers. Both parties hold long-term asymmetric signing key pairs, and each verifies the other's identity before any secret material is exchanged. Engineered from the ground up to address the cryptographic challenges posed by quantum computing, QSMD avoids the design compromises and legacy constraints of protocols such as TLS, SSH, and PGP. There is no runtime cipher-suite negotiation or classical-only fallback. The revised synchronization mode uses distinct authenticated wire-profile identifiers and rejects incompatible peers.
-
-> This repository contains the **DUPLEX** variant of QSMP: a mutual authentication model designed for peer-to-peer and high-security client-server deployments with SHA3-512 processing and 512-bit session-key material; asymmetric security strength depends on the configured KEM and signature parameter sets.  
-> The **SIMPLEX** (one-way trust, optimised throughput) variant is maintained in a [separate repository](https://github.com/QRCS-CORP/QSMS).
-
----
-
-> **Public proof of concept · Native C library and tests**  
-> [Implementation Assurance](Assurance/README.md) · [Protocol test runner](Tests/README.md) · [Specification](docs/pdf/qsmp_specification.pdf) · [Doxygen](docs/index.html)  
-
-## Native assurance
-
-The public Duplex implementation passed [6 repair regression groups and three bounded packet assertions](Assurance/Components/Protocol/QSMP-PA-03/Results/README.md). Six [endpoint groups](Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json) also passed on Linux loopback. The [assurance package](Assurance/README.md) records the accepted scope and outstanding formal and engineering requirements.
-
-[Native quick start](Documentation/QUICKSTART.md) · [Distribution scope](Documentation/RELEASE-STATUS.md) · [Earlier platform qualification](Assurance/EngineeringReview.md)
-
 ## Documentation
 
 | Resource | Description |
 |---|---|
 | [Help Documentation](https://qrcs-corp.github.io/QSMD/) | Full API and usage reference |
 | [Summary Document](docs/pdf/qsmp_summary.pdf) | Published overview and design rationale |
-| [Protocol Specification](docs/pdf/qsmp_specification.pdf) | Published specification; revised synchronization details need reconciliation |
-| [Formal Analysis](docs/pdf/qsmp_formal.pdf) | Existing formal analysis, not proof of every revised wire profile |
+| [Protocol specification](docs/pdf/qsmp_specification.pdf) | See [wire correspondence](Assurance/README.md#wire-correspondence) for native flags and synchronized controls |
+| [Formal analysis](docs/pdf/qsmp_formal.pdf) | Design arguments and assumptions. The [model receipt](Assurance/Components/Protocol/QSMP-Public/Results/initial-kex.json) records the executed declarations. |
 
 ---
 
 ## Overview
 
-QSMP DUPLEX establishes a bidirectional authenticated encryption tunnel with 512-bit session-key material between a client and server using a **mutual trust model**: both parties hold long-term signing key pairs, and each verifies the other's public verification key — distributed out-of-band prior to connection — before any secret is encapsulated. Two independent shared secrets are derived from two separate KEM exchanges, and session keys are derived from both secrets combined with a rolling transcript hash. The complete handshake completes in **five passes** with no session tickets, no certificate chains, and no runtime cipher negotiation. 
-
-The native proof-of-concept protocol core is self-contained; the separately licensed commercial SDK has additional integration and release-qualification requirements. All cryptographic parameters are fixed at compile time for a given configuration, eliminating downgrade attacks and cipher-suite confusion by construction. 
+The Duplex handshake uses six messages. The first four carry signed exchange data and the final two provide directional key confirmation. Both parties contribute to the session keys. The selected KEM and signature profiles determine the asymmetric security parameters.
 
 ### Key Properties
 
-- **Post-quantum algorithms** — standardized ML-KEM, ML-DSA and SLH-DSA parameter sets are supported; Classic McEliece is an additional non-FIPS KEM family
-- **Mutual authentication** — both client and server hold long-term signing key pairs; each verifies the other's identity before any encapsulation occurs
-- **Dual-secret key derivation** — session keys are derived from two independent KEM-encapsulated secrets combined with the transcript hash, providing defence in depth against single-primitive compromise
-- **512-bit key material** — SHA3-512 transcript hashing and 64-byte session keys; this does not assert 512-bit NIST post-quantum security
-- **Transcript binding** — session keys are derived from a rolling SHA3-512 hash of every exchanged message, cryptographically committing them to the complete handshake history
-- **Explicit key confirmation** — both parties independently encrypt the transcript hash and exchange it as the final handshake step; the session is not established unless both transcripts match exactly
-- **Forward secrecy** — symmetric ratchet via cSHAKE-512 refreshes session keys on demand without a new asymmetric exchange
-- **Asymmetric ratchet** — fresh post-quantum encapsulation material refreshes traffic secrets. The opt-in synchronized owner also coordinates peer-origin requests and confirms each new epoch; the legacy direct API remains a separate compatibility mode.
-- **Anti-replay protection** — per-packet sequence counters and UTC timestamp validation on every received message
-- **Explicit wire revision** — no runtime algorithm negotiation or fallback; revised wire profiles use authenticated compatibility checks
-- **QRCS engineering standard** — MISRA-adjacent practices without a claim of certified MISRA compliance
+- **Mutual authentication** uses a trusted association between each peer and its verification key.
+- **Key derivation** combines two KEM contributions and the SHA3-512 transcript through cSHAKE-512.
+- **Record protection** uses RCS-512 with the serialized header as associated data. Receive checks include sequence numbers and UTC timestamps.
+- **Key refresh** supports both symmetric updates and asymmetric updates with fresh encapsulation material.
 
 ---
 
@@ -94,7 +81,7 @@ Each handshake performs two independent KEM exchanges — one from each peer —
 | ML-DSA (Dilithium) | 2 / 3 / 5 | NIST FIPS 204 |
 | SLH-DSA (SPHINCS+) | 1 / 3 / 5 (SHAKE s profiles) | NIST FIPS 205 |
 
-Both parties sign their ephemeral public encapsulation keys during the handshake. Each party verifies the peer's signature against the pre-distributed public verification key before accepting the encapsulation key. This ensures that neither party can be substituted by an active attacker, even if network traffic is fully controlled.
+Both parties sign their ephemeral public encapsulation keys during the handshake. Each party verifies the peer's signature against the pre-distributed public verification key before accepting the encapsulation key.
 
 > The preferred pairing depends on the threat model, message size, memory budget and measured platform performance. Avoid treating any KEM/signature combination as universally optimal.
 
@@ -132,9 +119,9 @@ ML-DSA/SLH-DSA and some other PQC primitives have FIPS specifications.
 
 | Cipher | Construction | Authentication |
 |---|---|---|
-| **RCS** (Rijndael Cryptographic Stream) | Wide-block Rijndael, 256-bit state, increased rounds, strengthened key schedule | KMAC or QMAC (post-quantum secure) |
+| **RCS** (Rijndael Cryptographic Stream) | Wide-block Rijndael, 256-bit state, increased rounds, strengthened key schedule | KMAC or QMAC |
 
-RCS operates on a 256-bit wide Rijndael state with a cryptographically strengthened key schedule. Authentication is integrated natively via post-quantum secure KMAC or QMAC, with the serialised packet header included as associated data on every packet.
+RCS operates on a 256-bit wide Rijndael state with a cryptographically strengthened key schedule. Authentication uses KMAC or QMAC, with the serialised packet header included as associated data on every packet.
 
 ### Hash and Key Derivation
 
@@ -148,81 +135,28 @@ RCS operates on a 256-bit wide Rijndael state with a cryptographically strengthe
 
 ## Key Exchange Protocol
 
-The QSMP DUPLEX handshake is a five-pass mutually authenticated key exchange. Both parties hold long-term signing key pairs. Each party's public verification key is distributed to the other out-of-band prior to connection.
-
 ### Trust Model
-```
-Key Distribution (out-of-band, both directions)
-        │
-        │  Client generates signing keypair.  Server generates signing keypair.
-        │  Each distributes their public verification key to the other.
-        ▼
-    Client ──── sends verkey_C ────► Server
-    Server ──── sends verkey_S ────► Client
-        │
-        │  During handshake:
-        │  Client verifies Server's signature using verkey_S
-        │  Server verifies Client's signature using verkey_C
-```
+
+Both peers authenticate each other with provisioned verification keys. Each contributes a secret to the session key derivation. Provision trusted verification keys through an authenticated channel before connecting.
 
 ### Exchange Sequence
-```
-Legend:
-  C        = Client
-  S        = Server
-  H        = SHA3-512
-  KEM      = Key Encapsulation Mechanism
-  SIG      = ML-DSA or SLH-DSA Signature
-  cSHAKE   = Customizable SHAKE-512 KDF
-  sch      = Rolling transcript hash
-  pk_s     = Server ephemeral public encapsulation key
-  pk_c     = Client ephemeral public encapsulation key
-  cpta     = Ciphertext from client encapsulation (secret seca)
-  cptb     = Ciphertext from server encapsulation (secret secb)
-  kid      = Key identifier
-  cfg      = Configuration string
-  pvka     = Client public verification key
-  pvkb     = Server public verification key
-  sph      = Serialized packet header (includes UTC timestamp)
 
-Pass 1  C → S :  kid || cfg || Ssk_C(H(kid || cfg || sph))
-                 sch₁ = H(cfg || pvka || pvkb)
-                 sch₁ = H(sch₁ || H(kid || cfg || sph))
+The table summarizes messages for readers of the [native exchange](Source/QSMD/kex.c). The [packet definitions](Source/QSMD/qsmd.h) govern encoding.
 
-Pass 2  S → C :  Ssk_S(H(pk_s || sph)) || pk_s
-                 sch₂ = H(sch₁ || H(pk_s || sph))
+| Message | Direction | Contents |
+|---|---|---|
+| 1 | Client → server | Key identifier, configuration and signed client request |
+| 2 | Server → client | Signed server response with the server's ephemeral public encapsulation key |
+| 3 | Client → server | First ciphertext, client's ephemeral public encapsulation key and signed digest |
+| 4 | Server → client | Second ciphertext and signed digest |
+| 5 | Client → server | Protected confirmation of the transcript through message 4 |
+| 6 | Server → client | Protected confirmation incorporating the client's confirmation |
 
-Pass 3  C → S :  cpta || pk_c || Ssk_C(H(pk_c || cpta || sph))
-                 seca = KEM_Encaps(pk_s)
-                 sch₃ = H(sch₂ || H(pk_c || cpta || sph))
-
-Pass 4  S → C :  Ssk_S(H(cptb || sph)) || cptb
-                 seca = KEM_Decaps(cpta)
-                 secb = KEM_Encaps(pk_c)
-                 k1, k2, n1, n2 = cSHAKE(seca || secb || sch₃)
-                 sch₄ = H(sch₃ || H(cptb || sph))
-
-Pass 5  C → S :  Ek1(sch₄)    [establish request: client encrypts transcript hash]
-        S → C :  Ek2(sch₄)    [establish response: server encrypts transcript hash]
-                 Session established only if both decrypted hashes match exactly
-```
+The server verifies the first confirmation before sending the second. The client checks the server's response before reporting success.
 
 ### Ratchet System
 
-After session establishment, both parties may refresh session keys on demand without terminating the connection.
-
-```
-Symmetric Ratchet (always available):
-  new_keys = cSHAKE-512(ratchet_token, current_ratchet_key, cfg)
-  Both TX and RX cipher instances are reinitialized atomically.
-
-Asymmetric Ratchet (legacy compilation when QSMD_ASYMMETRIC_RATCHET is defined):
-  Initiator generates fresh KEM keypair, signs and sends the public key.
-  Responder encapsulates a new secret, signs and sends the ciphertext.
-  Initiator decapsulates the secret.
-  Both parties inject the new secret into the symmetric ratchet.
-  Ephemeral keys are securely erased immediately after use.
-```
+Synchronized sessions coordinate traffic draining, key installation and confirmation. A symmetric update uses an authenticated token. An asymmetric update adds fresh KEM material. See [wire correspondence](Assurance/README.md#wire-correspondence) for profiles that carry fragmented requests.
 
 ---
 
@@ -337,7 +271,7 @@ QSMP DUPLEX depends on the [QSC Cryptographic Library](https://github.com/QRCS-C
 
 ## Engineering review
 
-See the [integrated engineering review](Assurance/EngineeringReview.md) for verified native qualification and the current distribution scope.
+The [engineering review](Assurance/EngineeringReview.md) identifies the integration and earlier platform runs. The [assurance assessment](Assurance/README.md) records the accepted claims and their limits.
 
 ## License
 

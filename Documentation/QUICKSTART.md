@@ -1,6 +1,6 @@
 # QSMD native build and test quick start
 
-[README](../README.md) | [Assurance](../Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md) | [Tests](../Tests/README.md)
+[README](../README.md) | [Assurance](../Assurance/README.md) | [Tests](../Tests/README.md)
 
 Use `QRCS-CORP/QSC` pinned to `1a84e4d21b39bca680b08a7ce67c4ed185c7426b` at `dependency/QSC`. This is a native research/evaluation build, not a commercial SDK installer.
 

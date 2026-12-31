@@ -77,9 +77,17 @@
       "status": "scoped_accepted",
       "evidence_paths": [
         "Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json",
-        "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json"
+        "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json",
+        "Assurance/Components/Protocol/QSMP-Public/Results/initial-kex.json"
       ],
-      "formal_disposition": "pending"
+      "formal_disposition": "FP-01 scoped to the initial exchange. Wider formal qualification remains pending.",
+      "initial_exchange_job": "QSMD-INITIAL-KEX",
+      "initial_exchange_results": {
+        "verified": 3,
+        "inconclusive": 2,
+        "witnesses": 1,
+        "verified_universal": 2
+      }
     }
   ],
   "publication_state": "scoped_accepted",
@@ -136,6 +144,22 @@
     "source_inventory": "Assurance/source-staging-manifest.json"
   },
   "latest_assessment": {
+    "date": "2026-12-30",
+    "reviewer": "OpenAI Codex",
+    "method": "Documentation review against retained records and Git identities",
+    "standard": "QRCS-PSAAS-1.1",
+    "companion": "QRCS Assurance Project Template, 30 December 2026",
+    "new_executions": 0,
+    "baseline": "ef9113b1bcb3972b636e6f3c4f116cdc9b1f94ce",
+    "production_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+    "execution": "closed",
+    "native_decision_date": "2026-12-27",
+    "disposition": "scoped_accepted",
+    "full_acceptance": "blocked",
+    "initial_exchange_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/initial-kex.json",
+    "record": "Assurance/README.md"
+  },
+  "prior_assessment": {
     "date": "2026-12-27",
     "baseline": "c9d4e4b4d10463b73d9a5be9cff21d60efe12559",
     "production_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
