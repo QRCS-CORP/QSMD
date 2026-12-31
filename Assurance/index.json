@@ -157,7 +157,8 @@
     "disposition": "scoped_accepted",
     "full_acceptance": "blocked",
     "initial_exchange_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/initial-kex.json",
-    "record": "Assurance/README.md"
+    "record": "Assurance/README.md",
+    "engineering_closure": "Assurance/campaign.json#/engineering_closure"
   },
   "prior_assessment": {
     "date": "2026-12-27",
@@ -165,5 +166,19 @@
     "production_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
     "execution": "closed",
     "full_acceptance": "blocked"
+  },
+  "engineering_closure": {
+    "date": "2026-12-31",
+    "authority": "QRCS project owner",
+    "engineering_audit": "closed",
+    "disposition": "scoped_accepted",
+    "reviewed_revision": "14521ffda6296581d0b008c6abfb8b8c32b0b40a",
+    "production_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+    "native_decision_date": "2026-12-27",
+    "evidence_reconciliation_date": "2026-12-30",
+    "new_executions": 0,
+    "full_acceptance": "blocked",
+    "record": "Assurance/campaign.json#/engineering_closure",
+    "summary": "Assurance/README.md#owner-decisions"
   }
 }

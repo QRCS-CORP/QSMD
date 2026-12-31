@@ -2,7 +2,7 @@
 
 The QSMP Duplex implementation passed **6 of 6 repair regression groups** and **three bounded packet assertions**. The [hosted job](https://github.com/QRCS-CORP/QSMD/actions/runs/52055006802/job/160954653164) used a source tree that matches all 15 files in [Source/QSMD](https://github.com/QRCS-CORP/QSMD/tree/f0637ef9009b4b342aa22b0792c4a98fb215b60b/Source/QSMD). The [endpoint job](https://github.com/QRCS-CORP/QSMD/actions/runs/52145247728/job/161243263951) passed **six distinct groups** on the same production tree.
 
-**Scoped engineering acceptance · 27 December 2026.** QRCS Corporation accepted the measured native results under QRCS-PSAAS 1.1. The [initial key exchange](#initial-key-exchange) has a separate symbolic result of **3 of 5 declarations verified**. OpenAI Codex reconciled the retained records on 30 December 2026 against the QRCS Assurance Project Template. The original acceptance date, execution scope and qualification criteria stand.
+**Engineering audit closed under scoped acceptance on 31 December 2026.** The QRCS project owner approved the [buffer contract and launch exception](#owner-decisions). The measured native results retain their 27 December acceptance under QRCS-PSAAS 1.1. The [initial key exchange](#initial-key-exchange) has a separate symbolic result of **3 of 5 declarations verified**. OpenAI Codex reconciled the retained records on 30 December 2026 against the QRCS Assurance Project Template. The [campaign register](campaign.json) preserves the original execution scope and qualification criteria.
 
 [Source identity](source-identity.json) · [Repair results](Components/Protocol/QSMP-PA-03/Results/README.md) · [Endpoints](Components/Protocol/QSMP-Public/Results/endpoints.json) · [Earlier reachability](Components/Protocol/QSMP-Public/Results/reachability.json) · [Initial exchange](Components/Protocol/QSMP-Public/Results/initial-kex.json) · [Campaign register](campaign.json) · [Evidence catalogue](Components/Protocol/README.md)
 
@@ -18,7 +18,7 @@ In synchronized mode, peers can update traffic keys through symmetric or asymmet
 |---|---|---|
 | F06 · Logger input | Empty and oversized messages return false and leave the log length unchanged. Valid writes and disabled logging retain their tested behavior. | [Logger source](https://github.com/QRCS-CORP/QSMD/blob/f0637ef9009b4b342aa22b0792c4a98fb215b60b/Source/QSMD/logger.c) |
 | F08 · Receive sequence | With the counter exhausted, a valid header returns `qsmd_error_channel_down` and preserves receive state. | [Packet source](https://github.com/QRCS-CORP/QSMD/blob/f0637ef9009b4b342aa22b0792c4a98fb215b60b/Source/QSMD/qsmd.c) |
-| F01 · Caller buffer sizes | The exact-extent round trip passed. The caller contract is recorded under [owner decisions](#owner-decisions). | [Interface](https://github.com/QRCS-CORP/QSMD/blob/f0637ef9009b4b342aa22b0792c4a98fb215b60b/Source/QSMD/qsmd.h) |
+| F01 · Caller buffer sizes | The exact-extent round trip passed. The owner [approved the caller contract](#owner-decisions). | [Interface](https://github.com/QRCS-CORP/QSMD/blob/f0637ef9009b4b342aa22b0792c4a98fb215b60b/Source/QSMD/qsmd.h) |
 
 F02 was resolved before integration. The four obsolete Simplex declarations were already absent from the Duplex client header.
 
@@ -93,8 +93,12 @@ The [QSC dependency](https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08
 
 ## Owner decisions
 
-- **F01.** The caller must provide a readable 21-byte header, the complete declared payload and sufficient writable destination space. The exact-extent case passed. The owner retains the API contract decision.
-- **Endpoint launch.** The job ran on a branch push in place of the planned tag. Protected inputs and job definitions matched. Approval of this procedural exception remains with the owner.
+On 31 December 2026 the QRCS project owner closed the QSMP Duplex engineering audit and assurance reconciliation under scoped engineering acceptance.
+
+- **F01 · Caller buffer contract approved.** The caller must supply a readable 21-byte header, the complete declared payload and sufficient writable destination space. The retained round trip passed with exactly those extents. The API and caller responsibilities are unchanged.
+- **Endpoint launch exception approved.** [Job 161243263951](https://github.com/QRCS-CORP/QSMD/actions/runs/52145247728/job/161243263951) ran on a push to `assurance/qsmp-residual-execution-01` in place of the planned tag. The protected inputs and job definitions matched the frozen plan. The approval covers this endpoint launch in run [52145247728](https://github.com/QRCS-CORP/QSMD/actions/runs/52145247728) only. The [execution record](Components/Protocol/QSMP-Public/Results/endpoints.json) preserves the revision, artifact digest and six passing groups.
+
+The decision leaves the separate reachability verdicts and full qualification gates unchanged. No risk waiver or commercial release approval was granted. No additional execution was needed.
 
 ## Qualification boundaries
 

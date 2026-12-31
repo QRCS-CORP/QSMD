@@ -36,7 +36,7 @@
     "workflow": ".github/workflows/qsmp-public-execute-01.yml",
     "workflow_sha256": "4f5934a4ded6bc121bc765f34655ce13392f31d01f31795f7874ab45a1d4da4a",
     "manifest_sha256": "ca8d55ffbc54f02362d0c79ffba4b4e97bdacd28aae1fc5c12e8893f360ad68e",
-    "deviation": "A branch push replaced the planned tag. Job definitions and protected inputs matched. Acceptance of the launch change remains open.",
+    "deviation": "The QRCS project owner approved the branch push in place of the planned tag for endpoint job 161243263951 in run 52145247728 on 31 December 2026. The protected inputs and job definitions matched. The exception applies only to this launch.",
     "waiver": false
   },
   "first_recovery": {

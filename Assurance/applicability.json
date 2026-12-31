@@ -12,7 +12,6 @@
     "QSMD-INITIAL-KEX"
   ],
   "open_qualification_gates": [
-    "F01 remains open for the caller buffer contract. The endpoint launch exception requires a separate decision.",
     "See the packet flag mapping in Assurance/README.md. Normative alignment and general transition guarantees remain outside the measured configurations.",
     "Repeated ownership, interrupted operations, limits, interacting transitions and race coverage on live endpoints remain open.",
     "The 95% line and 90% branch targets remain unmet. The common C mappings have 835 unobserved outcomes and zero approved exclusions.",
@@ -42,9 +41,12 @@
   },
   "formal_receipt_scope": "Earlier full model",
   "owner_decisions": {
-    "F01": "pending",
-    "prior_endpoint_launch_exception": "pending",
-    "risk_waiver": false
+    "F01": "approved",
+    "prior_endpoint_launch_exception": "approved",
+    "risk_waiver": false,
+    "authority": "QRCS project owner",
+    "date": "2026-12-31",
+    "record": "Assurance/campaign.json#/engineering_closure"
   },
   "reconciliation": {
     "date": "2026-12-30",
@@ -53,5 +55,19 @@
     "standard": "QRCS-PSAAS-1.1",
     "companion": "QRCS Assurance Project Template, 30 December 2026",
     "new_executions": 0
+  },
+  "engineering_closure": {
+    "date": "2026-12-31",
+    "authority": "QRCS project owner",
+    "engineering_audit": "closed",
+    "disposition": "scoped_accepted",
+    "reviewed_revision": "14521ffda6296581d0b008c6abfb8b8c32b0b40a",
+    "production_tree": "10d3fd017016098ff52a4b9fa70e907131962296",
+    "native_decision_date": "2026-12-27",
+    "evidence_reconciliation_date": "2026-12-30",
+    "new_executions": 0,
+    "full_acceptance": "blocked",
+    "record": "Assurance/campaign.json#/engineering_closure",
+    "summary": "Assurance/README.md#owner-decisions"
   }
 }
