@@ -15,14 +15,19 @@
 
 ## Native assurance
 
-**Engineering audit closed under scoped acceptance on 31 December 2026.** QRCS accepted the measured native results on 27 December. The project owner has since approved the [caller buffer contract and endpoint launch exception](Assurance/README.md#owner-decisions).
+When two peers change traffic keys, each must be ready to use the new keys before normal traffic resumes. The endpoint tests used a symmetric update. Earlier profile tests exercised asymmetric requests separately.
 
-| Evidence | Result |
+| Question | How QRCS checked it and what happened |
 |---|---|
-| [Repair regressions](Assurance/Components/Protocol/QSMP-PA-03/Results/README.md) | **6/6 groups passed** |
-| [Bounded packet checks](Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json) | **3/3 assertions verified** at unwind five |
-| [IPv4 and IPv6 loopback](Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json) | **6 distinct groups passed** with two processes using the same implementation |
-| [Initial key exchange](Assurance/README.md#initial-key-exchange) | **3/5 Tamarin declarations verified**. The model verified reachability, client authentication at the client key event and single client acceptance. The server authentication and client key secrecy searches reached their time limits. |
+| [Can rejected input change state?](Assurance/Components/Protocol/QSMP-PA-03/Results/README.md) | The Linux fixture supplied invalid headers, exhausted the receive counter and tried empty and oversized log writes. The exhausted counter stayed unchanged and rejected writes preserved the log length. **6/6 groups passed**, including checks on buffer sizes, data clearing and diagnostic lookups. |
+| [Does a valid header advance the counter?](Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json) | The CBMC model checker verified **3/3 assertions** for a fixed handshake with a loop bound of five. It checked the timestamp, header acceptance and receive counter update. |
+| [Can the peers exchange data after rekeying?](Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json) | Two processes using the same implementation exchanged authenticated data before and after a symmetric update over IPv4 and IPv6 loopback. They also exercised allocation failures and partial header reads. **Six distinct groups passed.** |
+| [Which exchange properties did Tamarin verify?](Assurance/README.md#initial-key-exchange) | Tamarin verified **3/5** declarations. The model admits a completed exchange, links client authentication to the client key event before final acceptance and rules out duplicate client acceptance. The searches for server authentication and client key secrecy timed out. Both remain inconclusive. |
+| [How far did the baseline tests go?](Assurance/Components/Protocol/QSMP-PA-02/Results/README.md) | The parser processed 37,132,903 inputs in 1,801 seconds. The separate authenticated state check ran for ten seconds. The timing check collected no samples. |
+
+**QRCS accepted the measured native results on 27 December 2026.** The project owner closed the engineering audit on 31 December after approving the [buffer contract and the launch exception for one endpoint job](Assurance/README.md#owner-decisions).
+
+The results support these behaviors on the recorded builds. The [coverage measurements](Assurance/README.md#execution-and-coverage) fell short of the 95% line and 90% branch targets. Independent implementations, full protocol verification and SDK release approval remain outside this decision.
 
 [Assurance assessment](Assurance/README.md) · [Native quick start](Documentation/QUICKSTART.md) · [Test guide](Tests/README.md) · [Distribution scope](Documentation/RELEASE-STATUS.md) · [QSMP Simplex](https://github.com/QRCS-CORP/QSMS)
 
@@ -184,7 +189,7 @@ The **public distribution contains the QSMD native library and tests**. The form
 
 #### Native protocol test (source-matched)
 
-The current test entry point is [Tests/README.md](Tests/README.md). Run tests against the source and QSC dependency version identified by the Assurance manifest; a successful build or an empty CTest run is not a test pass. The Windows CTest run is recorded in the [current Assurance campaign](Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md); Linux/POSIX live test evidence remains distinct.
+The current test entry point is [Tests/README.md](Tests/README.md). Run tests against the source and QSC dependency version identified by the Assurance manifest; a successful build or an empty CTest run is not a test pass. The Windows CTest run is recorded in the [earlier native campaign](Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md); Linux/POSIX live test evidence remains distinct.
 
 ---
 

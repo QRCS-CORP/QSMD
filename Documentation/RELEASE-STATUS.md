@@ -1,5 +1,9 @@
 # QSMD distribution and evidence
 
+**Engineering review closed on 31 December 2026.** QSMP Duplex uses two peers that authenticate each other. QRCS recorded 6/6 passing regression groups, three verified packet assertions for a fixed handshake and six passing loopback groups. The checks covered rejection at sequence exhaustion, log preservation and authenticated traffic after a synchronized key change.
+
+Tamarin verified **3/5** declarations. The model admits a completed exchange, links client authentication to the client key event before final acceptance and rules out duplicate client acceptance. The searches for server authentication and client key secrecy timed out. Both remain inconclusive. The [owner decisions](../Assurance/README.md#owner-decisions) apply to the caller's buffer obligations and one job launch. The supporting records retain the measured coverage shortfalls and the absence of timing samples.
+
 QSMP Duplex is a public proof of concept under the [QRCS-PREL license](../License.txt). QRCS accepted the measured native scope on 27 December 2026. The [current assessment](../Assurance/README.md) records the repair, packet and endpoint results. The [initial exchange](../Assurance/README.md#initial-key-exchange) has a separate symbolic assessment.
 
 ## Earlier platform records

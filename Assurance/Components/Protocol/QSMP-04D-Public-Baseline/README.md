@@ -1,9 +1,7 @@
-# QSMP-04D-Public-Baseline historical Linux evidence
+# QSMD legacy exchange and credential baseline
 
-**Archived inputs** QSMD(1).zip, QSC(8).zip.
+The public Duplex baseline used `QSMD(1).zip` and `QSC(8).zip` on Linux. Each peer checks the other against a trusted verification key. Both peers contribute to the session keys.
 
-**Recorded results** 2/2 targeted Duplex baseline groups.
+The fixture established an in-memory session and checked whether a certificate survived encoding and decoding. **Both groups passed.** The [execution log](Results/qsmd-public-baseline-run.log) identifies the legacy profile. The [record](Results/test-records.json) preserves the run details.
 
-**Scope** public legacy baseline. not full protocol regression or 04C reenactment.
-
-The original harness, execution records and provenance apply to the archived configuration. See the [protocol catalogue](../README.md) for the integrated source.
+This baseline covers those two operations. The [profile comparison](../QSMP-Public-Profile-Parity/README.md) and [integrated assessment](../../../README.md) describe the later configurations and live tests.

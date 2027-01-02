@@ -1,5 +1,14 @@
 # QSMP-04D | QSC(8) joint private profile qualification
 
+The original report covers two editions. For QSMP Duplex, 48/48 profile groups and 15/15 additional groups passed on Linux. The first set compared session establishment, credential handling and traffic after key changes across twelve profiles. The second sampled profiles 1, 6 and 12. The initiator requested two asymmetric updates and the responder requested a symmetric update. An extra run on each of profiles 1, 6 and 12 added a responder request for an asymmetric update. The fixture allowed an end of stream after both completion flags, so clean shutdown remains outside the result.
+
+The [execution files](../Results/) document what ran. The scripts in the notes reconstruct the procedure. Their original archive paths, diagnostic qualifications and release conditions refer to stage 04D.
+
+[Original record](https://github.com/QRCS-CORP/QSMD/blob/6688f7980cbf588caff1671d198d146ac175f8dd/Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Provenance/README.md) · [Campaign results](../README.md)
+
+<details>
+<summary>Original engineering notes and reproduction instructions</summary>
+
 ## Inputs and application order
 
 Source snapshots were supplied in this conversation. SHA-256 digests appear in `manifest.json`.
@@ -42,3 +51,5 @@ bash ROOT/evidence/scripts/run-profile.sh ROOT qsmd 1 ROOT/buildQSC/libqsc.a
 ```
 
 The build and test scripts below are portable reconstructions of the executed command structure. See the actual logs for run evidence; the bundled generic scripts were not themselves run end-to-end after packaging. The original build log mistakenly prints zero for its final object-count enumeration due to shell quoting; `logs/qsc-object-count-verification.log` independently verifies **181** objects and a valid populated static archive.
+
+</details>

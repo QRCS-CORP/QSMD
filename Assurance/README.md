@@ -8,9 +8,15 @@ The QSMP Duplex implementation passed **6 of 6 repair regression groups** and **
 
 ## Protocol and trust boundary
 
-Both endpoints authenticate their peer. Each endpoint depends on a trusted association between the peer identity and its verification key. The exchange establishes session keys. The transport processes framed messages and tracks receive state for each session. An active network peer can present malformed headers, repeat packets or interrupt delivery. The implementation must reject invalid input before committing a receive-state change. Trusted key provisioning, endpoint integrity and the memory supplied by native callers remain external assumptions.
+QSMP Duplex carries encrypted messages in both directions. Each peer checks the other against a trusted verification key. Both peers contribute to the session keys. The client and server each send a signed contribution. They use two encapsulated secrets to derive the session keys and confirm the exchange in both directions. See the [message sequence](../README.md#exchange-sequence) for the order and direction of each message.
 
-In synchronized mode, peers can update traffic keys through symmetric or asymmetric exchanges. The baseline includes a separate responder fixture for profile 12.
+A synchronized key update lets them change traffic keys while the connection stays open. The protocol also supports asymmetric updates. The baseline includes a separate responder fixture for profile 12.
+
+### What the tests establish
+
+A malformed header or an interrupted read can leave the receiver without a complete record. The tests distinguish a valid header that advances the sequence counter from rejection at its maximum value. The [repair fixture](Components/Protocol/QSMP-PA-03/Results/README.md) checked individual transitions. The [endpoint fixture](Components/Protocol/QSMP-Public/Results/endpoints.json) checked how two processes handled failures and exchanged data after changing keys.
+
+The implementation relies on trusted key provisioning, intact endpoints and native callers that supply the required buffers. A peer can send malformed or repeated packets or interrupt delivery. The measurements cover specific examples. The [full criteria](applicability.json) also address concurrency, lifetime and replay.
 
 ## Integrated behavior
 
@@ -41,9 +47,17 @@ The [synchronization contract](https://github.com/QRCS-CORP/QSMD/blob/f0637ef900
 
 ## Execution and coverage
 
-The [repair job](Components/Protocol/QSMP-PA-03/README.md) used Ubuntu 24.04 x86-64, Clang 18.1.3 and the synchronized default debug configuration. AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer reported no diagnostics in the auxiliary log. The earlier [native baseline](Components/Protocol/QSMP-PA-02/README.md) passed six hosted jobs. Five separate preflight controls established tool integration.
+The [repair job](Components/Protocol/QSMP-PA-03/README.md) used Ubuntu 24.04 x86-64, Clang 18.1.3 and the synchronized default debug configuration. AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer reported no diagnostics in the auxiliary log. The parser processed 37,132,903 inputs in 1,801 seconds. The earlier [native baseline](Components/Protocol/QSMP-PA-02/README.md) passed six hosted jobs. Five separate preflight controls established tool integration.
 
-Two processes running the same implementation exercised IPv4 and IPv6 loopback. Both roles handled two allocation failures and used fresh connections to exchange authenticated data across a symmetric key update. The initiator also handled end of stream and timeout during a partial header. The [endpoint receipt](Components/Protocol/QSMP-Public/Results/endpoints.json) counts the four shared groups once. The sanitizer logs recorded no address, undefined behavior or leak diagnostics.
+Two Linux processes ran the same implementation on one host. The table accounts for all six passing groups.
+
+| Situation | Expected behavior observed | Groups |
+|---|---|---:|
+| Allocation failed during connection or handshake admission | Both roles handled the failure and could use a fresh connection. | 2 |
+| Fresh IPv4 and IPv6 sessions | Both peers exchanged authenticated data before and after a symmetric key change. | 2 |
+| Only part of a header arrived | The initiator handled both end of stream and expiry of the read deadline. | 2 |
+
+The [endpoint receipt](Components/Protocol/QSMP-Public/Results/endpoints.json) counts the four shared groups once. The sanitizer logs recorded no address, undefined behavior or leak diagnostics.
 
 | LLVM measurement | Lines covered | Branches covered |
 |---|---:|---:|
@@ -103,6 +117,12 @@ The decision leaves the separate reachability verdicts and full qualification ga
 ## Qualification boundaries
 
 The parser ran for 1,801 seconds. The authenticated state target ran a 10-second preflight against a 1,800-second budget. The timing preflight collected zero samples. Binary preflight results apply to the recorded fixtures only. The [claims](claims.json) and [applicability record](applicability.json) retain the full qualification criteria, including coverage, lifetime, concurrency and independent peer evidence. [Shared-core reuse](SHARED-CORE.md) depends on matching source, configuration and assumptions.
+
+## Conclusion
+
+The integrated Duplex code passed the measured rejection, state management and loopback checks. Tamarin verified **3/5** declarations. The model admits a completed exchange, links client authentication to the client key event before final acceptance and rules out duplicate client acceptance. The searches for server authentication and client key secrecy timed out. Both remain inconclusive. The separate full-model searches exhausted their budgets. The initial exchange result applies only through confirmation under the model assumptions.
+
+The owner accepted the measured behavior with the caller obligations above. Broader coverage, timing evidence, communication with an independent peer and commercial qualification retain their separate requirements.
 
 ## Verify the retained evidence
 

@@ -1,5 +1,13 @@
-# QSMD archived Linux qualification
+# QSMD Linux results with the QSC(8) archive
 
-The [source manifest](source-manifest.json) identifies the archived implementation. GCC, GCC with ASan, UBSan and LSan, and representative Clang runs each recorded 6 completed groups. Instrumentation covered protocol and fixture objects. The QSC static library was uninstrumented.
+This entry describes the December 2026 [source snapshot](source-manifest.json). QSMP Duplex uses two peers that authenticate each other. Each compiler configuration ran the legacy and synchronized suites. The latter exercised traffic across key changes.
 
-The [execution register](Results/results.json) links [individual logs](Results/Logs/). Entries with `runner_exit_verified` set to false report only the harness output. Only completed cases contribute to the historical counts.
+| Linux build | Completed functional groups |
+|---|---:|
+| GCC | 6 |
+| GCC with address, undefined behavior and leak checks | 6 |
+| Clang | 6 |
+
+The register includes exit verification for each execution. The sanitizer build instrumented the protocol and test fixtures for address errors, undefined behavior and leaks. The separately linked QSC library was outside that instrumentation.
+
+The [execution register](Results/results.json) links the [individual logs](Results/Logs/). The rows count executions of overlapping behaviors. They cannot be added to estimate the number of protocol properties covered. Use the [assessment](../../../README.md) for the later pinned QSC revision and qualification decision.

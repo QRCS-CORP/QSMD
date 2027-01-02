@@ -1,9 +1,15 @@
-# QSMP native protocol qualification
+# QSMD native protocol qualification
 
-The native protocol implementation and this entire `Tests/` directory are shared
-between the public proof-of-concept protocol and the corresponding SDK version.
-`Tests/Harness/` contains the active named C tests; immutable originals and prior
-execution logs remain under `Assurance/Components/Protocol/`.
+QSMP Duplex exchanges encrypted records between two peers that authenticate each other. Each peer checks the other against a trusted verification key. Both peers contribute to the session keys. The [native harnesses](Harness/) exercise the exchange and key updates. The public implementation and its SDK share the native core. Each distribution also has its own checks.
+
+## Recorded results
+
+| Environment | Method and result |
+|---|---|
+| [Linux](../Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/linux-gcc-x64.log) | GCC passed 10/10 groups across the legacy, synchronized and first profile builds. The synchronized tests include live communication. |
+| [Windows](WINDOWS-QUALIFICATION.md) | MSVC passed 16/16 in-memory executions. Four runs repeated the legacy configuration alongside twelve different profiles. |
+
+These earlier results belong to the [QSMP-06 revisions](../Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md). See the [assurance assessment](../Assurance/README.md) for later results and the limits on reuse. The commands below describe the local procedure.
 
 ## Run on Linux
 

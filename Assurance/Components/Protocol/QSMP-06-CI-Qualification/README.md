@@ -1,5 +1,9 @@
 # QSMD historical native CI qualification
 
+QSMP Duplex uses two peers that authenticate each other. This earlier comparison asked whether the same protocol code worked in two environments. Windows checked key exchange, credential encoding and invalid input in memory. The four batches each included the legacy build, so 16 successful executions represent 13 configurations.
+
+Linux passed two legacy groups, four synchronized groups and four profile 1 groups. The Linux network cases apply to the recorded host. The file comparison describes the revisions in the [receipt](Results/ci-receipts.json). See the [assessment](../../../README.md) for the integrated implementation.
+
 The [recorded revision](https://github.com/QRCS-CORP/QSMD/commit/72705ed64d5d2d63bd663bb72962f8aebdcc934c) used [QSC 1a84e4d21b39](https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08a7ce67c4ed185c7426b). Windows exercised the in-memory interface. Linux exercised representative scalar groups.
 
 | Gate | Verified result | Source |

@@ -180,5 +180,34 @@
     "full_acceptance": "blocked",
     "record": "Assurance/campaign.json#/engineering_closure",
     "summary": "Assurance/README.md#owner-decisions"
+  },
+  "editorial_revision": {
+    "date": "2027-01-01",
+    "standard": "QRCS-CLIPS-1.0",
+    "previous_commit": "6688f7980cbf588caff1671d198d146ac175f8dd",
+    "previous_inventory_sha256": "42a6e5dd984ae6da710e975e48b7cd05eba2f7204f11df2ee38dc0fc2c7e2f38",
+    "document_sha256": {
+      "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/README.md": "1e99e294c12bda3c8ffdc3e28458049335d0ecfa8916f8eb050f7c22b153537b",
+      "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/Provenance/README.md": "7e48d6fabff5d08f0346e05869998e18e1b9ee1e31faaa0572cb2c9efc123fea",
+      "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Duplex/README.md": "c1d33bdf7760bd1c523be13cf7143607621d4cdae87da9f5f1a5bea17b5466cf",
+      "Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md": "cd6f9e7e747c451949b59e8ec44de5dd594451e3e40ba61dace37cd3e8ac475f",
+      "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/README.md": "6b1ab5563fb14740557fa2c62515e76deaa4ea12e7719df9c70bb5258af979ec",
+      "Assurance/Components/Protocol/QSMP-PA-02/README.md": "85dfe440006904d3e96130c049915f0e5c4a828e5c597c2d11ef4ec6791c5fb1",
+      "Assurance/Components/Protocol/QSMP-PA-02/Results/README.md": "4bd0077c586eb01e66aeb5a627d2f782e1cdb9dc5cb9f1347da7bd1ccfac4e01",
+      "Assurance/Components/Protocol/QSMP-PA-03/README.md": "f3c24a0320434db1b816cf58cb06b9cfa58eff4434df2f6477844b73851a3235",
+      "Assurance/Components/Protocol/QSMP-PA-03/Results/README.md": "7d853b40e052bc2aa05e94d1b84d0530818fa798b2f0a0f6b337bb1197edbcb4",
+      "Assurance/Components/Protocol/QSMP-Public-Profile-Parity/README.md": "07b05673fe3e98761e94b74d28c0fe1270a71e7062e2b14c011b5ed8be1405d2",
+      "Assurance/Components/Protocol/README.md": "da780f8ca25ff4ed2eaf7d1e768a5e1a1d73d5f02a5250a0ce384a4bdd180154",
+      "Assurance/EngineeringReview.md": "7e4ec7fa1c6f2cb25c8c72749a84d3acb3e6fa2e1bf092c117c31d9b04ea133a",
+      "Assurance/README.md": "5b7223530af250fcdd6ca18f3e9bd389d58d47f2207c924e698daab1e22bbf9a",
+      "Assurance/SHARED-CORE.md": "690fd9d90d4e704e6fcdf072a971e4b7544196907b3b4ccd04db0c477ee4ee4d",
+      "Documentation/RELEASE-STATUS.md": "a2daa697fb9a3b28b7c82a5bff557e0708164864d0da6738fb59a5bd58ae27e0",
+      "README.md": "12f200be60e3af3d4ea6a1e1e667b1bf45585c90af6a1504c5e7ecc3556541f3",
+      "Tests/README.md": "93eff51846cd85d31d17aa7f29cfef16c86f34dda03ed19c0efb60b7e8b2a538",
+      "Tests/WINDOWS-QUALIFICATION.md": "f252a2b20508d84ffaa361c5b36dbb97af7d1fcdfb99f6957783e012cde8ef27"
+    },
+    "new_executions": 0,
+    "engineering_decision_changed": false,
+    "release_status_changed": false
   }
 }
